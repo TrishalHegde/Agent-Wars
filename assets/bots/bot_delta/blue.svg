@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Bot Delta: Interceptor (Blue/Cyan) - Top-down facing right -->
+  <g stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round">
+    <!-- Asymmetric rotary gun + scanner fin -->
+    <rect x="32" y="15" width="24" height="4" rx="1" fill="#475569"/>
+    <rect x="32" y="21" width="24" height="4" rx="1" fill="#475569"/>
+    <rect x="52" y="16" width="5" height="8" fill="#00E5FF"/>
+    <polygon points="18,45 40,42 36,52 14,50" fill="#0284C7"/>
+    <!-- Tri-hull recon frame -->
+    <polygon points="8,24 30,14 48,26 48,38 30,50 8,40 16,32" fill="#2563EB"/>
+    <polygon points="16,27 30,20 42,28 42,36 30,44 16,37" fill="#1E293B"/>
+    <circle cx="28" cy="32" r="5" fill="#00E5FF"/>
+    <polygon points="44,30 56,32 44,34" fill="#38BDF8"/>
+  </g>
+</svg>
+

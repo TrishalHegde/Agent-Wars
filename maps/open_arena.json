@@ -1,0 +1,35 @@
+{
+  "id": "open_arena",
+  "name": "Open Arena",
+  "width": 38,
+  "height": 38,
+  "difficulty": "Beginner",
+  "description": "An expansive 38x38 combat proving ground with wide flanking lanes, scattered supply crates, and four central pillars for tactical cover.",
+  "tactical_notes": "Wide sightlines across the central grid. Use crates for movement cover and pillars to break enemy line of sight during cooldowns.",
+  "terrain": {
+    "base": "industrial_deck",
+    "patches": [
+      { "x": 11, "y": 11, "w": 16, "h": 16, "type": "metal_grid" },
+      { "x": 2, "y": 2, "w": 6, "h": 34, "type": "tactical_slate" },
+      { "x": 30, "y": 2, "w": 6, "h": 34, "type": "tactical_slate" }
+    ]
+  },
+  "obstacles": [
+    { "id": "crate_nw1", "type": "crate", "x": 10, "y": 8, "width": 2, "height": 1, "blocks_movement": true, "blocks_vision": false },
+    { "id": "crate_sw1", "type": "crate", "x": 10, "y": 29, "width": 2, "height": 1, "blocks_movement": true, "blocks_vision": false },
+    { "id": "crate_ne1", "type": "crate", "x": 26, "y": 8, "width": 2, "height": 1, "blocks_movement": true, "blocks_vision": false },
+    { "id": "crate_se1", "type": "crate", "x": 26, "y": 29, "width": 2, "height": 1, "blocks_movement": true, "blocks_vision": false },
+    { "id": "crate_w_mid", "type": "crate", "x": 9, "y": 18, "width": 1, "height": 2, "blocks_movement": true, "blocks_vision": false },
+    { "id": "crate_e_mid", "type": "crate", "x": 28, "y": 18, "width": 1, "height": 2, "blocks_movement": true, "blocks_vision": false },
+    { "id": "pillar_cnw", "type": "pillar", "x": 15, "y": 14, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_csw", "type": "pillar", "x": 15, "y": 22, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_cne", "type": "pillar", "x": 21, "y": 14, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_cse", "type": "pillar", "x": 21, "y": 22, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "wall_n_flank", "type": "wall", "x": 18, "y": 5, "width": 2, "height": 3, "blocks_movement": true, "blocks_vision": true },
+    { "id": "wall_s_flank", "type": "wall", "x": 18, "y": 30, "width": 2, "height": 3, "blocks_movement": true, "blocks_vision": true }
+  ],
+  "spawns": {
+    "blue": [[4, 11], [4, 26], [3, 18], [5, 19]],
+    "red": [[33, 11], [33, 26], [34, 18], [32, 19]]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "ruins",
+  "name": "Ruins",
+  "width": 40,
+  "height": 40,
+  "difficulty": "Intermediate",
+  "description": "A 40x40 ancient sandstone sector filled with shattered outpost walls, narrow corridors, ambush alcoves, and flanking passages.",
+  "tactical_notes": "Ruin walls and monoliths block vision. Control the central courtyard or flank through the outer corridors to catch enemies off-guard.",
+  "terrain": {
+    "base": "sandstone_ruin",
+    "patches": [
+      { "x": 8, "y": 6, "w": 24, "h": 28, "type": "cracked_stone" },
+      { "x": 16, "y": 16, "w": 8, "h": 8, "type": "tactical_slate" }
+    ]
+  },
+  "obstacles": [
+    { "id": "ruin_nw_h", "type": "ruin", "x": 9, "y": 7, "width": 5, "height": 1, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_nw_v", "type": "ruin", "x": 9, "y": 8, "width": 1, "height": 4, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_sw_h", "type": "ruin", "x": 9, "y": 32, "width": 5, "height": 1, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_sw_v", "type": "ruin", "x": 9, "y": 28, "width": 1, "height": 4, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_ne_h", "type": "ruin", "x": 26, "y": 7, "width": 5, "height": 1, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_ne_v", "type": "ruin", "x": 30, "y": 8, "width": 1, "height": 4, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_se_h", "type": "ruin", "x": 26, "y": 32, "width": 5, "height": 1, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_se_v", "type": "ruin", "x": 30, "y": 28, "width": 1, "height": 4, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_w1", "type": "pillar", "x": 12, "y": 16, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_w2", "type": "pillar", "x": 12, "y": 22, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_e1", "type": "pillar", "x": 26, "y": 16, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "pillar_e2", "type": "pillar", "x": 26, "y": 22, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_cn", "type": "ruin", "x": 18, "y": 12, "width": 4, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "ruin_cs", "type": "ruin", "x": 18, "y": 26, "width": 4, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "rock_center", "type": "rock", "x": 19, "y": 19, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "rock_n_gate", "type": "rock", "x": 19, "y": 4, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true },
+    { "id": "rock_s_gate", "type": "rock", "x": 19, "y": 34, "width": 2, "height": 2, "blocks_movement": true, "blocks_vision": true }
+  ],
+  "spawns": {
+    "blue": [[4, 10], [4, 29], [3, 19], [5, 20]],
+    "red": [[35, 10], [35, 29], [36, 19], [34, 20]]
+  }
+}

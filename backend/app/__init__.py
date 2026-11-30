@@ -1,0 +1,2 @@
+"""Agent Wars backend package."""
+

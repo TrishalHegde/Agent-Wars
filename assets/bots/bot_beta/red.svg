@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Bot Beta: Astra Weaver (Red/Orange) - Top-down facing right -->
+  <g stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round">
+    <polygon points="16,10 34,10 38,18 14,18" fill="#EA580C"/>
+    <polygon points="16,54 34,54 38,46 14,46" fill="#EA580C"/>
+    <circle cx="25" cy="14" r="3" fill="#FF7043"/>
+    <circle cx="25" cy="50" r="3" fill="#FF7043"/>
+    <rect x="38" y="28" width="20" height="8" rx="2" fill="#475569"/>
+    <rect x="54" y="29.5" width="6" height="5" fill="#FF7043"/>
+    <polygon points="10,24 22,16 40,16 48,32 40,48 22,48 10,40" fill="#B91C1C"/>
+    <polygon points="16,26 24,20 37,20 43,32 37,44 24,44 16,38" fill="#1E293B"/>
+    <circle cx="29" cy="32" r="7" fill="#334155"/>
+    <circle cx="29" cy="32" r="3.5" fill="#FF7043"/>
+  </g>
+</svg>
+
