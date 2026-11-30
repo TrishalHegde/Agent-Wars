@@ -2,9 +2,10 @@
 
 @layer base {
   body {
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #0B0F14;
-    color: #E2E8F0;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #04070d;
+    color: #e2e8f0;
+    overflow-x: hidden;
   }
 
   ::-webkit-scrollbar {
@@ -12,14 +13,102 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0B0F14;
+    background: #04070d;
   }
   ::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 2px;
+    background: rgba(56, 189, 248, 0.25);
+    border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: rgba(56, 189, 248, 0.5);
   }
 }
 
+.font-display {
+  font-family: "Orbitron", "Rajdhani", sans-serif;
+}
+
+.font-tactical {
+  font-family: "Rajdhani", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Chamfered AAA Sci-Fi Cut Corners */
+.clip-cyber {
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+}
+
+.clip-cyber-sm {
+  clip-path: polygon(
+    7px 0,
+    100% 0,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    0 100%,
+    0 7px
+  );
+}
+
+.clip-hex-btn {
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+}
+
+/* Subtle tactical cyber background grid */
+.bg-cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Subtle HUD scanline texture */
+.bg-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.55);
+  }
+}
+
+.animate-cyber-glow {
+  animation: pulse-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 28s linear infinite;
+}

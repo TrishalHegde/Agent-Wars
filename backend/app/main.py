@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router as api_router
+from app.api.auth_routes import router as auth_router
+from app.api.pvp_routes import router as pvp_router
 from app.api.ws import ws_router
 from app.config import ASSETS_DIR
 from app.engine.game_manager import GameManager
@@ -27,6 +29,8 @@ def create_app(repo: SQLiteRepository | None = None) -> FastAPI:
     app.state.game_manager = GameManager(storage)
 
     app.include_router(api_router)
+    app.include_router(auth_router)
+    app.include_router(pvp_router)
     app.include_router(ws_router)
 
     if ASSETS_DIR.exists():

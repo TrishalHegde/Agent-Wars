@@ -1,19 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Bot Alpha: Striker (Red/Orange) - Top-down facing right -->
-  <g stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round">
-    <rect x="6" y="16" width="12" height="8" rx="2" fill="#1E293B"/>
-    <rect x="6" y="40" width="12" height="8" rx="2" fill="#1E293B"/>
-    <rect x="4" y="18" width="4" height="4" fill="#FF7043"/>
-    <rect x="4" y="42" width="4" height="4" fill="#FF7043"/>
-    <rect x="34" y="13" width="22" height="5" rx="1" fill="#475569"/>
-    <rect x="34" y="46" width="22" height="5" rx="1" fill="#475569"/>
-    <rect x="52" y="14" width="6" height="3" fill="#FF7043"/>
-    <rect x="52" y="47" width="6" height="3" fill="#FF7043"/>
-    <polygon points="12,12 42,20 46,32 42,44 12,52 18,32" fill="#DC2626"/>
-    <polygon points="18,18 38,24 40,32 38,40 18,46 22,32" fill="#7F1D1D"/>
-    <polygon points="24,25 38,28 42,32 38,36 24,39" fill="#334155"/>
-    <circle cx="31" cy="32" r="4.5" fill="#FF7043"/>
-    <polygon points="44,30 52,32 44,34" fill="#FF7043"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="auraR1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF4500" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#DC2626" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="armorR1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#991B1B"/>
+      <stop offset="50%" stop-color="#1C1917"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="56" cy="64" r="54" fill="url(#auraR1)"/>
+  <circle cx="44" cy="64" r="34" fill="none" stroke="#FB923C" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>
+  <circle cx="44" cy="64" r="28" fill="none" stroke="#FACC15" stroke-width="1.2" opacity="0.5"/>
 
+  <path d="M18 42 L44 48 L44 80 L18 86 L26 64 Z" fill="#EA580C" opacity="0.75" stroke="#FB923C" stroke-width="1.5"/>
+  <path d="M10 50 L36 55 L36 73 L10 78 L18 64 Z" fill="#FACC15" opacity="0.4"/>
+
+  <path d="M62 18 Q108 32 108 64 Q108 96 62 110" fill="none" stroke="#FF4500" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M64 22 Q102 34 102 64 Q102 94 64 106" fill="none" stroke="#FACC15" stroke-width="2"/>
+  <line x1="62" y1="18" x2="62" y2="110" stroke="#FDE047" stroke-width="1.5" opacity="0.8"/>
+  <line x1="56" y1="64" x2="120" y2="64" stroke="#FFFFFF" stroke-width="3"/>
+  <polygon points="122,64 108,57 112,64 108,71" fill="#FACC15"/>
+
+  <path d="M40 30 L68 38 L78 48 L64 52 L42 46 Z" fill="url(#armorR1)" stroke="#FB923C" stroke-width="2"/>
+  <path d="M40 98 L68 90 L78 80 L64 76 L42 82 Z" fill="url(#armorR1)" stroke="#FB923C" stroke-width="2"/>
+  <rect x="64" y="57" width="38" height="14" rx="5" fill="#1C1917" stroke="#F97316" stroke-width="1.5"/>
+
+  <polygon points="38,44 68,48 76,64 68,80 38,84 32,64" fill="#1C1917" stroke="#FB923C" stroke-width="2"/>
+  <circle cx="56" cy="64" r="6" fill="#FACC15"/>
+
+  <polygon points="40,48 64,52 72,64 64,76 40,80 34,64" fill="#292524" stroke="#FACC15" stroke-width="2"/>
+  <polygon points="56,56 70,60 70,68 56,72" fill="#FF4500"/>
+  <polygon points="36,61 48,64 36,67" fill="#FACC15"/>
+</svg>

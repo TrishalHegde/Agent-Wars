@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
-import { ZoomIn, ZoomOut, Maximize2, Crosshair } from "lucide-react";
+import { ZoomIn, ZoomOut, Maximize2, Crosshair, Scan, X } from "lucide-react";
 import { MapDefinition, MatchState } from "../types/game";
 import { BattleArenaScene } from "./BattleArenaScene";
 import { ArenaMinimap } from "./ArenaMinimap";
@@ -25,14 +25,83 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
   showVision,
   focusBotRequest,
 }) => {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const sceneRef = useRef<BattleArenaScene | null>(null);
   const lastAnnouncedTickRef = useRef<number>(-1);
 
   const [autoFollow, setAutoFollow] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const [dismissedMatchId, setDismissedMatchId] = useState<string | null>(null);
+
+  const enterFullscreen = useCallback(() => {
+    setIsFullscreen(true);
+    wrapperRef.current?.requestFullscreen?.().catch(() => {});
+    requestAnimationFrame(() => {
+      if (containerRef.current && gameRef.current) {
+        gameRef.current.scale.resize(
+          containerRef.current.clientWidth,
+          containerRef.current.clientHeight
+        );
+      }
+      sceneRef.current?.fitToViewport();
+    });
+  }, []);
+
+  const exitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    requestAnimationFrame(() => {
+      if (containerRef.current && gameRef.current) {
+        gameRef.current.scale.resize(
+          containerRef.current.clientWidth,
+          containerRef.current.clientHeight
+        );
+      }
+      sceneRef.current?.fitToViewport();
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0 && gameRef.current) {
+          gameRef.current.scale.resize(Math.floor(width), Math.floor(height));
+          sceneRef.current?.fitToViewport();
+        }
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+        setTimeout(() => sceneRef.current?.resetCamera(), 120);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFullscreen(false);
+        setTimeout(() => sceneRef.current?.resetCamera(), 120);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current || gameRef.current) return;
@@ -45,7 +114,7 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
       parent: containerRef.current,
       width: containerRef.current.clientWidth || 640,
       height: containerRef.current.clientHeight || 420,
-      backgroundColor: "#090D12",
+      backgroundColor: "#04070D",
       scene: [scene],
       scale: {
         mode: Phaser.Scale.RESIZE,
@@ -153,64 +222,110 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
     results && matchState && dismissedMatchId !== matchState.match_id;
 
   return (
-    <div className="relative w-full h-full min-h-[320px] bg-[#090D12] border border-slate-800 rounded-sm overflow-hidden">
+    <div
+      ref={wrapperRef}
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 w-screen h-screen bg-[#04070D] overflow-hidden"
+          : "relative w-full h-full min-h-[340px] bg-[#04070D] overflow-hidden"
+      }
+    >
       <div ref={containerRef} className="w-full h-full" />
 
-      {!matchState && mapDef && (
-        <div className="pointer-events-none absolute top-2 left-2 px-2 py-1 bg-slate-900/85 border border-slate-700 text-[11px] font-mono text-slate-300">
-          READY // {mapDef.name.toUpperCase()} ({mapDef.width}x{mapDef.height})
-        </div>
-      )}
+      {/* Subtle Corner Tactical Brackets */}
+      <div className="pointer-events-none absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-cyan-500/40" />
+      <div className="pointer-events-none absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-cyan-500/40" />
 
-      {/* Active Zones Counter */}
-      {matchState && matchState.active_zones.some((z) => z.remaining_ticks > 0) && (
-        <div className="pointer-events-none absolute top-2 left-2 px-2 py-1 bg-orange-950/85 border border-orange-500/50 text-[10px] font-mono text-orange-200 rounded-xs">
-          ACTIVE ZONES:{" "}
-          {matchState.active_zones.filter((z) => z.remaining_ticks > 0).length}
-        </div>
-      )}
+      {/* Top-Left Status Badge (also shows Tick & Map in Fullscreen) */}
+      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
+        {mapDef && (
+          <div className="px-3 py-1.5 bg-[#060A13]/85 backdrop-blur-md border border-cyan-500/30 rounded text-[11px] font-mono-tech text-cyan-200 flex items-center gap-2 shadow-lg">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                matchState?.status === "running"
+                  ? "bg-emerald-400 animate-ping"
+                  : "bg-cyan-400 animate-pulse"
+              }`}
+            />
+            <span>
+              {mapDef.name.toUpperCase()} ({mapDef.width}x{mapDef.height})
+            </span>
+            {isFullscreen && matchState && (
+              <span className="pl-2 border-l border-white/15 text-amber-300 font-bold">
+                TICK {matchState.tick} / {matchState.max_ticks}
+              </span>
+            )}
+          </div>
+        )}
 
-      {/* Camera Controls */}
-      <div className="absolute top-2 right-2 flex items-center gap-1 bg-[#0B0F14]/90 border border-slate-700 rounded-xs p-1">
+        {matchState && matchState.active_zones.some((z) => z.remaining_ticks > 0) && (
+          <div className="px-3 py-1.5 bg-orange-950/85 backdrop-blur-md border border-orange-500/50 text-[10px] font-mono-tech text-orange-200 rounded shadow-lg">
+            ACTIVE ZONES: {matchState.active_zones.filter((z) => z.remaining_ticks > 0).length}
+          </div>
+        )}
+      </div>
+
+      {/* Floating Glass Camera Controls + Fullscreen / Exit Cross */}
+      <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-[#060A13]/90 backdrop-blur-md border border-cyan-500/30 rounded-md p-1 shadow-xl">
         <button
           onClick={() => sceneRef.current?.zoomIn()}
           title="Zoom In"
-          className="p-1 text-slate-300 hover:text-cyan-300 hover:bg-slate-800 rounded-xs"
+          className="p-1.5 text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded transition"
         >
           <ZoomIn className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={() => sceneRef.current?.zoomOut()}
           title="Zoom Out"
-          className="p-1 text-slate-300 hover:text-cyan-300 hover:bg-slate-800 rounded-xs"
+          className="p-1.5 text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded transition"
         >
           <ZoomOut className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={() => sceneRef.current?.resetCamera()}
-          title="Fit Map to View"
-          className="p-1 text-slate-300 hover:text-cyan-300 hover:bg-slate-800 rounded-xs"
+          title="Reset / Fit Map to View"
+          className="p-1.5 text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded transition"
         >
-          <Maximize2 className="w-3.5 h-3.5" />
+          <Scan className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={() => setAutoFollow((v) => !v)}
           title="Auto-Follow Major Combat Events"
-          className={`flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono rounded-xs ${
+          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-display font-bold tracking-wider rounded transition ${
             autoFollow
-              ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+              ? "bg-cyan-500/20 text-cyan-300 border border-cyan-400/40"
               : "text-slate-400 hover:text-slate-200"
           }`}
         >
           <Crosshair className="w-3 h-3" />
           AUTO
         </button>
+
+        {isFullscreen ? (
+          <button
+            onClick={exitFullscreen}
+            title="Exit Fullscreen (Esc)"
+            className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-display font-bold tracking-wider rounded bg-red-500/25 hover:bg-red-500/40 text-red-200 border border-red-400/60 transition"
+          >
+            <X className="w-3.5 h-3.5" />
+            EXIT
+          </button>
+        ) : (
+          <button
+            onClick={enterFullscreen}
+            title="Fullscreen Battleground"
+            className="flex items-center gap-1 px-2 py-1 text-[10px] font-display font-bold tracking-wider rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 transition"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+            FULL
+          </button>
+        )}
       </div>
 
       {/* Hierarchical Battle Announcement */}
       {announcement && (
         <div
-          className={`pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 px-4 py-2 border rounded-xs text-center shadow-xl ${
+          className={`pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 px-5 py-2.5 clip-cyber-sm backdrop-blur-md border text-center shadow-[0_0_30px_rgba(0,0,0,0.8)] ${
             announcement.tone === "fire"
               ? "bg-orange-950/90 border-orange-400 text-orange-100"
               : announcement.tone === "water"
@@ -218,10 +333,10 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
               : "bg-red-950/90 border-red-500 text-red-100"
           }`}
         >
-          <div className="text-xs font-bold font-mono tracking-widest">
+          <div className="text-xs font-display font-extrabold tracking-widest">
             {announcement.title}
           </div>
-          <div className="text-[10px] font-mono opacity-85 mt-0.5">
+          <div className="text-[10px] font-mono-tech opacity-90 mt-0.5">
             {announcement.subtitle}
           </div>
         </div>
@@ -229,10 +344,10 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
 
       {/* Victory / Defeat End-of-Match Overlay */}
       {showResultBanner && (
-        <div className="absolute bottom-3 left-3 max-w-xs bg-[#0B0F14]/95 border border-slate-600 rounded-xs p-2.5 shadow-xl font-mono">
-          <div className="flex items-center justify-between gap-3">
+        <div className="absolute bottom-3 left-3 w-72 bg-[#060A13]/95 backdrop-blur-md border border-cyan-500/40 clip-cyber-sm p-3.5 shadow-[0_0_35px_rgba(0,0,0,0.85)]">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2">
             <span
-              className={`text-xs font-bold tracking-wider ${
+              className={`font-display text-xs font-extrabold tracking-wider ${
                 results.winner === "blue"
                   ? "text-cyan-300"
                   : results.winner === "red"
@@ -241,28 +356,38 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
               }`}
             >
               {results.winner === "blue"
-                ? "VICTORY // BLUE TEAM"
+                ? "VICTORY // BLUE SQUAD"
                 : results.winner === "red"
-                ? "DEFEAT // RED TEAM WINS"
+                ? "DEFEAT // RED SQUAD WINS"
                 : "MATCH DRAW"}
             </span>
             <button
               onClick={() => setDismissedMatchId(matchState.match_id)}
-              className="text-[10px] text-slate-400 hover:text-slate-200 px-1"
+              className="text-xs text-slate-400 hover:text-slate-100 px-1"
             >
               ✕
             </button>
           </div>
-          <div className="text-[10px] text-slate-300 mt-1">{results.reason}</div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
-            Ticks: {results.duration_ticks} | Blue HP: {results.blue_remaining_hp} | Red HP:{" "}
-            {results.red_remaining_hp}
+          <div className="font-mono-tech text-[11px] text-slate-200 mt-2">{results.reason}</div>
+          <div className="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t border-white/5 text-center font-mono-tech text-[10px]">
+            <div className="bg-slate-900/90 py-1 rounded">
+              <div className="text-slate-500 text-[9px]">TICKS</div>
+              <div className="text-slate-200 font-bold">{results.duration_ticks}</div>
+            </div>
+            <div className="bg-cyan-950/40 py-1 rounded border border-cyan-500/20">
+              <div className="text-cyan-400 text-[9px]">BLUE HP</div>
+              <div className="text-cyan-200 font-bold">{results.blue_remaining_hp}</div>
+            </div>
+            <div className="bg-orange-950/40 py-1 rounded border border-orange-500/20">
+              <div className="text-orange-400 text-[9px]">RED HP</div>
+              <div className="text-orange-200 font-bold">{results.red_remaining_hp}</div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Visibility-Aware Minimap */}
-      <div className="absolute bottom-2 right-2">
+      {/* Visibility-Aware Tactical Radar Minimap */}
+      <div className="absolute bottom-3 right-3">
         <ArenaMinimap
           mapDef={mapDef}
           matchState={matchState}

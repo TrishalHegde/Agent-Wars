@@ -5,7 +5,7 @@ import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from app.agents.starter_agent import get_starter_files
 from app.config import ALLOWED_PARTICIPANT_FILES, DB_PATH
@@ -53,6 +53,48 @@ class SQLiteRepository(StorageRepository):
                     duration_ticks INTEGER NOT NULL,
                     summary_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS users (
+                    user_id TEXT PRIMARY KEY,
+                    username TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    team_name TEXT NOT NULL,
+                    callsign TEXT NOT NULL,
+                    avatar TEXT NOT NULL,
+                    allotted_astra TEXT NOT NULL DEFAULT 'agneyastra',
+                    allotment_method TEXT NOT NULL DEFAULT 'default',
+                    allotment_history_json TEXT NOT NULL DEFAULT '[]',
+                    wins INTEGER NOT NULL DEFAULT 0,
+                    losses INTEGER NOT NULL DEFAULT 0,
+                    draws INTEGER NOT NULL DEFAULT 0,
+                    rating INTEGER NOT NULL DEFAULT 1200,
+                    created_at TEXT NOT NULL,
+                    last_login_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token TEXT PRIMARY KEY,
+                    user_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users(user_id)
+                );
+                CREATE TABLE IF NOT EXISTS pvp_rooms (
+                    room_code TEXT PRIMARY KEY,
+                    host_user_id TEXT NOT NULL,
+                    host_username TEXT NOT NULL,
+                    host_team_name TEXT NOT NULL,
+                    host_astra TEXT NOT NULL,
+                    guest_user_id TEXT,
+                    guest_username TEXT,
+                    guest_team_name TEXT,
+                    guest_astra TEXT,
+                    map_id TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'waiting',
+                    match_id TEXT,
+                    winner TEXT,
+                    host_files_json TEXT,
+                    guest_files_json TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
                 );
                 """
             )
@@ -363,4 +405,276 @@ class SQLiteRepository(StorageRepository):
             "total_eliminations": total_elims,
             "total_deaths": total_deaths,
         }
+
+    # -----------------------------------------------------------------------
+    # User Registration, Authentication & Profile Storage
+    # -----------------------------------------------------------------------
+
+    def create_user(
+        self,
+        username: str,
+        password_hash: str,
+        team_name: str,
+        callsign: Optional[str] = None,
+        allotted_astra: str = "agneyastra",
+        allotment_method: str = "default",
+    ) -> Dict[str, Any]:
+        user_id = f"usr_{uuid.uuid4().hex[:10]}"
+        now = datetime.now(timezone.utc).isoformat()
+        cs = callsign or f"CMD-{username[:6].upper()}"
+        avatar = f"avatar_{(abs(hash(username)) % 6) + 1}"
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO users (
+                    user_id, username, password_hash, team_name, callsign,
+                    avatar, allotted_astra, allotment_method, allotment_history_json,
+                    wins, losses, draws, rating, created_at, last_login_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', 0, 0, 0, 1200, ?, ?)
+                """,
+                (
+                    user_id,
+                    username,
+                    password_hash,
+                    team_name,
+                    cs,
+                    avatar,
+                    allotted_astra,
+                    allotment_method,
+                    now,
+                    now,
+                ),
+            )
+        return self.get_user_by_id(user_id)
+
+    def get_user_by_username(self, username: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,)
+            ).fetchone()
+            if not row:
+                return None
+            return dict(row)
+
+    def get_user_by_id(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM users WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            if not row:
+                return None
+            return dict(row)
+
+    def create_session(self, user_id: str, token: str) -> None:
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
+                (token, user_id, now),
+            )
+            conn.execute(
+                "UPDATE users SET last_login_at = ? WHERE user_id = ?",
+                (now, user_id),
+            )
+
+    def get_user_by_token(self, token: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT u.* FROM users u
+                JOIN sessions s ON u.user_id = s.user_id
+                WHERE s.token = ?
+                """,
+                (token,),
+            ).fetchone()
+            if not row:
+                return None
+            return dict(row)
+
+    def delete_session(self, token: str) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+
+    def update_user_astra(
+        self, user_id: str, astra: str, method: str
+    ) -> Optional[Dict[str, Any]]:
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT allotment_history_json FROM users WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()
+            if not row:
+                return None
+            history = json.loads(row["allotment_history_json"] or "[]")
+            history.append({"astra": astra, "method": method, "timestamp": now})
+            conn.execute(
+                """
+                UPDATE users
+                SET allotted_astra = ?, allotment_method = ?, allotment_history_json = ?
+                WHERE user_id = ?
+                """,
+                (astra, method, json.dumps(history), user_id),
+            )
+        return self.get_user_by_id(user_id)
+
+    def update_user_match_stats(
+        self, user_id: str, won: bool, is_draw: bool = False
+    ) -> None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT wins, losses, draws, rating FROM users WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()
+            if not row:
+                return
+            wins = row["wins"]
+            losses = row["losses"]
+            draws = row["draws"]
+            rating = row["rating"]
+            if is_draw:
+                draws += 1
+            elif won:
+                wins += 1
+                rating += 25
+            else:
+                losses += 1
+                rating = max(100, rating - 20)
+            conn.execute(
+                """
+                UPDATE users
+                SET wins = ?, losses = ?, draws = ?, rating = ?
+                WHERE user_id = ?
+                """,
+                (wins, losses, draws, rating, user_id),
+            )
+
+    def list_users(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT user_id, username, team_name, callsign, avatar,
+                       allotted_astra, allotment_method, wins, losses, draws, rating, created_at
+                FROM users
+                ORDER BY rating DESC, wins DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    # -----------------------------------------------------------------------
+    # Player-to-Player (PvP) Room Storage
+    # -----------------------------------------------------------------------
+
+    def create_pvp_room(
+        self,
+        room_code: str,
+        host_user_id: str,
+        host_username: str,
+        host_team_name: str,
+        host_astra: str,
+        map_id: str,
+        host_files: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO pvp_rooms (
+                    room_code, host_user_id, host_username, host_team_name, host_astra,
+                    map_id, status, host_files_json, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, 'waiting', ?, ?, ?)
+                """,
+                (
+                    room_code,
+                    host_user_id,
+                    host_username,
+                    host_team_name,
+                    host_astra,
+                    map_id,
+                    json.dumps(host_files) if host_files else None,
+                    now,
+                    now,
+                ),
+            )
+        return self.get_pvp_room(room_code)
+
+    def get_pvp_room(self, room_code: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM pvp_rooms WHERE room_code = ?", (room_code,)
+            ).fetchone()
+            if not row:
+                return None
+            return dict(row)
+
+    def join_pvp_room(
+        self,
+        room_code: str,
+        guest_user_id: str,
+        guest_username: str,
+        guest_team_name: str,
+        guest_astra: str,
+        guest_files: Optional[Dict[str, str]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        now = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE pvp_rooms
+                SET guest_user_id = ?, guest_username = ?, guest_team_name = ?,
+                    guest_astra = ?, guest_files_json = ?, status = 'ready', updated_at = ?
+                WHERE room_code = ? AND status = 'waiting'
+                """,
+                (
+                    guest_user_id,
+                    guest_username,
+                    guest_team_name,
+                    guest_astra,
+                    json.dumps(guest_files) if guest_files else None,
+                    now,
+                    room_code,
+                ),
+            )
+        return self.get_pvp_room(room_code)
+
+    def update_pvp_room(
+        self,
+        room_code: str,
+        status: Optional[str] = None,
+        match_id: Optional[str] = None,
+        winner: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        now = datetime.now(timezone.utc).isoformat()
+        updates = ["updated_at = ?"]
+        params: List[Any] = [now]
+        if status is not None:
+            updates.append("status = ?")
+            params.append(status)
+        if match_id is not None:
+            updates.append("match_id = ?")
+            params.append(match_id)
+        if winner is not None:
+            updates.append("winner = ?")
+            params.append(winner)
+        params.append(room_code)
+        query = f"UPDATE pvp_rooms SET {', '.join(updates)} WHERE room_code = ?"
+        with self._connect() as conn:
+            conn.execute(query, tuple(params))
+        return self.get_pvp_room(room_code)
+
+    def list_pvp_rooms(self) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM pvp_rooms
+                WHERE status IN ('waiting', 'ready', 'running')
+                ORDER BY created_at DESC
+                LIMIT 20
+                """
+            ).fetchall()
+            return [dict(r) for r in rows]
+
 

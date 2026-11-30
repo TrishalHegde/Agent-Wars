@@ -1,20 +1,55 @@
 import {
+  AstraAllotmentResult,
   AstraDefinition,
+  AuthResponse,
   BatchMatchResponse,
   MapDefinition,
   MatchState,
   MovementRulesConfig,
   OpponentInfo,
+  PvPRoomInfo,
+  QuizQuestion,
   SubmissionRecord,
   TeamStats,
+  UserProfile,
 } from "../types/game";
 
 const DEFAULT_TEAM_ID = "team_blue";
+const TOKEN_KEY = "agent_wars_auth_token";
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
+  const token = getAuthToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> | undefined),
+  };
+  if (token && !headers["Authorization"]) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const resp = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
     ...init,
+    headers,
   });
   if (!resp.ok) {
     const text = await resp.text();
@@ -154,6 +189,91 @@ export const api = {
 
   getTeamStats: (teamId = DEFAULT_TEAM_ID) =>
     jsonFetch<TeamStats>(`/api/stats/${teamId}`),
+
+  // --- Auth & User Profile ---
+  register: (payload: {
+    username: string;
+    password: string;
+    team_name: string;
+    callsign?: string;
+  }) =>
+    jsonFetch<AuthResponse>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }).then((res) => {
+      if (res.token) setAuthToken(res.token);
+      return res;
+    }),
+
+  login: (payload: { username: string; password: string }) =>
+    jsonFetch<AuthResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }).then((res) => {
+      if (res.token) setAuthToken(res.token);
+      return res;
+    }),
+
+  getMe: () => jsonFetch<UserProfile>("/api/auth/me"),
+
+  logout: () =>
+    jsonFetch<{ success: boolean; message: string }>("/api/auth/logout", {
+      method: "POST",
+    }).finally(() => {
+      setAuthToken(null);
+    }),
+
+  listPlayers: () => jsonFetch<UserProfile[]>("/api/auth/users"),
+
+  // --- Astra Allotment (Quiz & Wheel) ---
+  getQuizQuestions: () =>
+    jsonFetch<{ questions: QuizQuestion[]; total: number }>(
+      "/api/player/quiz-questions"
+    ),
+
+  allotAstra: (payload: {
+    method: "quiz" | "random";
+    selected_astra?: string;
+    quiz_answers?: Record<string, string>;
+  }) =>
+    jsonFetch<AstraAllotmentResult>("/api/player/allot-astra", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getAllotmentInfo: (astraId: string) =>
+    jsonFetch<Record<string, unknown>>(`/api/player/allotment-info/${astraId}`),
+
+  // --- Player-to-Player (PvP) Matchmaking ---
+  createPvPRoom: (payload: {
+    map_id: string;
+    astra?: string;
+    files?: Record<string, string>;
+  }) =>
+    jsonFetch<PvPRoomInfo>("/api/pvp/rooms/create", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listPvPRooms: () => jsonFetch<PvPRoomInfo[]>("/api/pvp/rooms"),
+
+  getPvPRoom: (roomCode: string) =>
+    jsonFetch<PvPRoomInfo>(`/api/pvp/rooms/${roomCode}`),
+
+  joinPvPRoom: (payload: {
+    room_code: string;
+    astra?: string;
+    files?: Record<string, string>;
+  }) =>
+    jsonFetch<PvPRoomInfo>(`/api/pvp/rooms/${payload.room_code}/join`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  startPvPMatch: (roomCode: string) =>
+    jsonFetch<MatchState>(`/api/pvp/rooms/${roomCode}/start`, {
+      method: "POST",
+    }),
 
   connectMatchWs: (
     matchId: string,

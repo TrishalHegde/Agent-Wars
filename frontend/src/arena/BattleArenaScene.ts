@@ -9,11 +9,12 @@ import {
 
 const BOT_VARIANTS = ["bot_alpha", "bot_beta", "bot_gamma", "bot_delta"] as const;
 const TEAMS = ["blue", "red"] as const;
-const WORLD_TILE_SIZE = 28;
+const WORLD_TILE_SIZE = 38;
 
 interface BotVisual {
   container: Phaser.GameObjects.Container;
   shadow: Phaser.GameObjects.Ellipse;
+  auraRing: Phaser.GameObjects.Arc;
   sprite: Phaser.GameObjects.Image;
   hpBg: Phaser.GameObjects.Rectangle;
   hpFill: Phaser.GameObjects.Rectangle;
@@ -60,8 +61,8 @@ export class BattleArenaScene extends Phaser.Scene {
       for (const team of TEAMS) {
         const key = `${variant}_${team}`;
         this.load.svg(key, `/assets/bots/${variant}/${team}.svg`, {
-          width: 64,
-          height: 64,
+          width: 128,
+          height: 128,
         });
       }
     }
@@ -73,6 +74,12 @@ export class BattleArenaScene extends Phaser.Scene {
     this.zoneLayer = this.add.graphics().setDepth(5);
 
     this.setupCameraControls();
+
+    this.scale.on("resize", () => {
+      if (this.mapDef && !this.userInteracted) {
+        this.fitCameraToMap(this.mapDef, false);
+      }
+    });
 
     if (this.mapDef) {
       this.drawMap(this.mapDef);
@@ -142,6 +149,12 @@ export class BattleArenaScene extends Phaser.Scene {
     if (!this.texturesReady || !this.mapDef) return;
     this.userInteracted = false;
     this.fitCameraToMap(this.mapDef, true);
+  }
+
+  public fitToViewport(): void {
+    if (!this.texturesReady || !this.mapDef) return;
+    this.userInteracted = false;
+    this.fitCameraToMap(this.mapDef, false);
   }
 
   public setAutoFollow(enabled: boolean): void {
@@ -223,13 +236,13 @@ export class BattleArenaScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const mapW = mapDef.width * this.tileSize;
     const mapH = mapDef.height * this.tileSize;
-    const pad = 64;
-    cam.setBounds(-pad, -pad, mapW + pad * 2, mapH + pad * 2);
+    // Generous bounds so wide viewports/fullscreen can center the map symmetrically
+    cam.setBounds(-mapW, -mapH, mapW * 3, mapH * 3);
 
     const fitZoom = Phaser.Math.Clamp(
       Math.min((this.scale.width - 24) / mapW, (this.scale.height - 24) / mapH),
-      0.38,
-      1.15
+      0.32,
+      1.6
     );
     if (animate) {
       cam.pan(mapW / 2, mapH / 2, 240, "Cubic.easeOut", true);
@@ -240,10 +253,16 @@ export class BattleArenaScene extends Phaser.Scene {
     }
   }
 
+  private ambientParticles: Phaser.GameObjects.Arc[] = [];
+
   private drawMap(mapDef: MapDefinition): void {
     if (!this.mapLayer) return;
     const g = this.mapLayer;
     g.clear();
+
+    // Clear previous ambient particles
+    for (const pt of this.ambientParticles) pt.destroy();
+    this.ambientParticles = [];
 
     this.tileSize = WORLD_TILE_SIZE;
     this.offsetX = 0;
@@ -252,19 +271,85 @@ export class BattleArenaScene extends Phaser.Scene {
     const mapW = mapDef.width * this.tileSize;
     const mapH = mapDef.height * this.tileSize;
 
-    // Base floor
-    const baseColors: Record<string, number> = {
-      industrial_deck: 0x0f172a,
-      sandstone_ruin: 0x1c1917,
-      tactical_slate: 0x111827,
-      metal_grid: 0x1e293b,
-      cracked_stone: 0x292524,
+    // 4 Distinct Biome Palettes
+    const biomeConfigs: Record<
+      string,
+      {
+        floor: number;
+        checker: number;
+        patchFill: number;
+        patchStroke: number;
+        grid: number;
+        accent1: number;
+        accent2: number;
+        obsTop: Record<string, number>;
+        obsSide: Record<string, number>;
+        obsStroke: Record<string, number>;
+        obsCore: number;
+      }
+    > = {
+      open_arena: {
+        floor: 0x030914,
+        checker: 0x0ea5e9,
+        patchFill: 0x081c33,
+        patchStroke: 0x0284c7,
+        grid: 0x0e2a47,
+        accent1: 0x00f0ff,
+        accent2: 0x38bdf8,
+        obsTop: { wall: 0x0f172a, pillar: 0x1e293b, crate: 0x78350f, rock: 0x1e293b, ruin: 0x334155 },
+        obsSide: { wall: 0x060b14, pillar: 0x0f172a, crate: 0x451a03, rock: 0x0f172a, ruin: 0x1e293b },
+        obsStroke: { wall: 0x38bdf8, pillar: 0x00f0ff, crate: 0xf59e0b, rock: 0x64748b, ruin: 0x38bdf8 },
+        obsCore: 0x00f0ff,
+      },
+      ruins: {
+        floor: 0x140805,
+        checker: 0xf59e0b,
+        patchFill: 0x241008,
+        patchStroke: 0xb45309,
+        grid: 0x2c160c,
+        accent1: 0xf59e0b,
+        accent2: 0xef4444,
+        obsTop: { wall: 0x291812, pillar: 0x3d1d14, crate: 0x451a03, rock: 0x271c19, ruin: 0x3b1510 },
+        obsSide: { wall: 0x140a07, pillar: 0x1f0d09, crate: 0x270e02, rock: 0x140f0d, ruin: 0x1f0906 },
+        obsStroke: { wall: 0xf59e0b, pillar: 0xfb923c, crate: 0xfacc15, rock: 0xd97706, ruin: 0xef4444 },
+        obsCore: 0xfde047,
+      },
+      tactical_arena: {
+        floor: 0x03100c,
+        checker: 0x10b981,
+        patchFill: 0x072219,
+        patchStroke: 0x059669,
+        grid: 0x0b2e23,
+        accent1: 0x10b981,
+        accent2: 0x34d399,
+        obsTop: { wall: 0x0f2922, pillar: 0x064e3b, crate: 0x422006, rock: 0x132a24, ruin: 0x1e293b },
+        obsSide: { wall: 0x051410, pillar: 0x022c22, crate: 0x231003, rock: 0x091613, ruin: 0x0f172a },
+        obsStroke: { wall: 0x10b981, pillar: 0x34d399, crate: 0xeab308, rock: 0x059669, ruin: 0x10b981 },
+        obsCore: 0x6ee7b7,
+      },
+      complex_battlefield: {
+        floor: 0x0b0414,
+        checker: 0xd946ef,
+        patchFill: 0x1a0b2e,
+        patchStroke: 0x9333ea,
+        grid: 0x24103b,
+        accent1: 0xd946ef,
+        accent2: 0x8b5cf6,
+        obsTop: { wall: 0x1e1035, pillar: 0x2e1065, crate: 0x4c1d95, rock: 0x1b122b, ruin: 0x3b0764 },
+        obsSide: { wall: 0x0e071a, pillar: 0x170733, crate: 0x260e4d, rock: 0x0d0916, ruin: 0x1c0330 },
+        obsStroke: { wall: 0xa855f7, pillar: 0xec4899, crate: 0xf59e0b, rock: 0x8b5cf6, ruin: 0xf43f5e },
+        obsCore: 0xe879f9,
+      },
     };
-    g.fillStyle(baseColors[mapDef.terrain.base] ?? 0x0f172a, 1);
+
+    const biome = biomeConfigs[mapDef.id] ?? biomeConfigs.open_arena;
+
+    // Base floor
+    g.fillStyle(biome.floor, 1);
     g.fillRect(0, 0, mapW, mapH);
 
-    // Subtle 2.5D checkerboard tile variation (drawn once into static mapLayer)
-    g.fillStyle(0xffffff, 0.025);
+    // Subtle biome checkerboard variation
+    g.fillStyle(biome.checker, 0.028);
     for (let x = 0; x < mapDef.width; x++) {
       for (let y = 0; y < mapDef.height; y++) {
         if ((x + y) % 2 === 0) {
@@ -273,16 +358,16 @@ export class BattleArenaScene extends Phaser.Scene {
       }
     }
 
-    // Layered terrain patches with subtle border
+    // Layered terrain patches with glowing borders
     for (const p of mapDef.terrain.patches) {
-      g.fillStyle(baseColors[p.type] ?? 0x1e293b, 0.72);
+      g.fillStyle(biome.patchFill, 0.78);
       g.fillRect(
         p.x * this.tileSize,
         p.y * this.tileSize,
         p.w * this.tileSize,
         p.h * this.tileSize
       );
-      g.lineStyle(1, 0x334155, 0.35);
+      g.lineStyle(1.2, biome.patchStroke, 0.55);
       g.strokeRect(
         p.x * this.tileSize,
         p.y * this.tileSize,
@@ -291,8 +376,8 @@ export class BattleArenaScene extends Phaser.Scene {
       );
     }
 
-    // Grid lines
-    g.lineStyle(1, 0x1e293b, 0.55);
+    // Biome-colored Grid Lines
+    g.lineStyle(1, biome.grid, 0.78);
     for (let x = 0; x <= mapDef.width; x++) {
       const px = x * this.tileSize;
       g.lineBetween(px, 0, px, mapH);
@@ -302,56 +387,158 @@ export class BattleArenaScene extends Phaser.Scene {
       g.lineBetween(0, py, mapW, py);
     }
 
-    // Map border
-    g.lineStyle(2, 0x334155, 1);
+    // Glowing intersection cross-nodes
+    g.fillStyle(biome.accent1, 0.42);
+    for (let x = 0; x <= mapDef.width; x += 2) {
+      for (let y = 0; y <= mapDef.height; y += 2) {
+        g.fillRect(x * this.tileSize - 1, y * this.tileSize - 1, 2, 2);
+      }
+    }
+
+    // Biome-Specific Centerpiece Architecture
+    const mcX = mapW / 2;
+    const mcY = mapH / 2;
+
+    if (mapDef.id === "ruins") {
+      // Surya Volcanic Temple: Molten Magma Veins & Sacred Solar Diamond
+      g.lineStyle(3, 0xef4444, 0.35);
+      g.lineBetween(this.tileSize * 2, mcY, mapW - this.tileSize * 2, mcY);
+      g.lineStyle(2, 0xf59e0b, 0.45);
+      g.lineBetween(mcX, this.tileSize * 2, mcX, mapH - this.tileSize * 2);
+
+      const d = this.tileSize * 4.2;
+      g.lineStyle(2, 0xfacc15, 0.4);
+      g.strokePoints([
+        { x: mcX, y: mcY - d },
+        { x: mcX + d, y: mcY },
+        { x: mcX, y: mcY + d },
+        { x: mcX - d, y: mcY },
+      ], true);
+      g.lineStyle(1.5, 0xf97316, 0.45);
+      g.strokeCircle(mcX, mcY, this.tileSize * 2.1);
+    } else if (mapDef.id === "tactical_arena") {
+      // Shakti Bio-Bunker: Hexagonal Containment Grid & Laser Lanes
+      g.lineStyle(1.5, 0x10b981, 0.35);
+      g.lineBetween(this.tileSize * 2, mcY, mapW - this.tileSize * 2, mcY);
+      const r1 = this.tileSize * 4.4;
+      const r2 = this.tileSize * 2.4;
+      const hexPts = (rad: number) =>
+        Array.from({ length: 6 }, (_, i) => {
+          const ang = (Math.PI / 3) * i - Math.PI / 6;
+          return { x: mcX + Math.cos(ang) * rad, y: mcY + Math.sin(ang) * rad };
+        });
+      g.lineStyle(2, 0x10b981, 0.4);
+      g.strokePoints(hexPts(r1), true);
+      g.lineStyle(1.5, 0x34d399, 0.5);
+      g.strokePoints(hexPts(r2), true);
+    } else if (mapDef.id === "complex_battlefield") {
+      // Kailash Void Citadel: Cosmic Quantum Star Vortex
+      g.lineStyle(1.5, 0x9333ea, 0.3);
+      g.lineBetween(0, 0, mapW, mapH);
+      g.lineBetween(mapW, 0, 0, mapH);
+      g.lineStyle(2, 0xa855f7, 0.35);
+      g.strokeCircle(mcX, mcY, this.tileSize * 5.2);
+      g.lineStyle(2, 0xec4899, 0.45);
+      g.strokeCircle(mcX, mcY, this.tileSize * 3.1);
+      g.fillStyle(0xa855f7, 0.14);
+      g.fillCircle(mcX, mcY, this.tileSize * 1.4);
+    } else {
+      // Open Arena: Orbital Cyber-Helipad & Sacred Mandala
+      const rOuter = this.tileSize * 3.6;
+      const rMid = this.tileSize * 2.2;
+      const rInner = this.tileSize * 0.9;
+      g.lineStyle(1.5, 0x00f0ff, 0.3);
+      g.strokeCircle(mcX, mcY, rOuter);
+      g.lineStyle(1.5, 0xf59e0b, 0.32);
+      g.strokeCircle(mcX, mcY, rMid);
+      g.lineStyle(1.5, 0x00f0ff, 0.45);
+      g.strokeCircle(mcX, mcY, rInner);
+      g.lineStyle(1, 0x00f0ff, 0.2);
+      g.lineBetween(mcX - rOuter, mcY, mcX + rOuter, mcY);
+      g.lineBetween(mcX, mcY - rOuter, mcX, mcY + rOuter);
+    }
+
+    // Glowing Map Border
+    g.lineStyle(2.5, biome.accent1, 0.75);
     g.strokeRect(0, 0, mapW, mapH);
 
-    // Spawn markers
+    // Spawn markers: Concentric glowing neon cyber-chakras
     for (const [sx, sy] of mapDef.spawns.blue) {
       const c = this.tileToWorld(sx, sy);
-      g.lineStyle(1.5, 0x06b6d4, 0.45);
-      g.strokeCircle(c.x, c.y, this.tileSize * 0.36);
+      g.lineStyle(1.2, 0x00f0ff, 0.3);
+      g.strokeCircle(c.x, c.y, this.tileSize * 0.48);
+      g.lineStyle(2, 0x22d3ee, 0.9);
+      g.strokeCircle(c.x, c.y, this.tileSize * 0.35);
+      g.fillStyle(0x00f0ff, 0.22);
+      g.fillCircle(c.x, c.y, this.tileSize * 0.22);
     }
     for (const [sx, sy] of mapDef.spawns.red) {
       const c = this.tileToWorld(sx, sy);
-      g.lineStyle(1.5, 0xf97316, 0.45);
-      g.strokeCircle(c.x, c.y, this.tileSize * 0.36);
+      g.lineStyle(1.2, 0xff4500, 0.3);
+      g.strokeCircle(c.x, c.y, this.tileSize * 0.48);
+      g.lineStyle(2, 0xfb923c, 0.9);
+      g.strokeCircle(c.x, c.y, this.tileSize * 0.35);
+      g.fillStyle(0xff4500, 0.22);
+      g.fillCircle(c.x, c.y, this.tileSize * 0.22);
     }
 
-    // 2.5D Layered Obstacles: drop shadow + extruded base lip + top face + bevel
-    const obsColors: Record<string, { top: number; side: number; stroke: number }> = {
-      wall: { top: 0x3b495e, side: 0x1e293b, stroke: 0x64748b },
-      pillar: { top: 0x4f5d73, side: 0x263142, stroke: 0x94a3b8 },
-      crate: { top: 0xa16207, side: 0x713f12, stroke: 0xf59e0b },
-      rock: { top: 0x44403c, side: 0x292524, stroke: 0x78716c },
-      ruin: { top: 0x57534e, side: 0x292524, stroke: 0xa8a29e },
-    };
-
+    // 2.5D Layered Obstacles with Biome-Specific Architecture
     const elev = 4;
     for (const obs of mapDef.obstacles) {
-      const style = obsColors[obs.type] ?? obsColors.wall;
+      const topCol = biome.obsTop[obs.type] ?? 0x1e293b;
+      const sideCol = biome.obsSide[obs.type] ?? 0x0f172a;
+      const strokeCol = biome.obsStroke[obs.type] ?? biome.accent1;
       const ox = obs.x * this.tileSize + 2;
       const oy = obs.y * this.tileSize + 2;
       const ow = obs.width * this.tileSize - 4;
       const oh = obs.height * this.tileSize - 4;
 
       // Ground shadow
-      g.fillStyle(0x000000, 0.42);
-      g.fillRoundedRect(ox + 4, oy + 5, ow, oh, 3);
+      g.fillStyle(0x000000, 0.6);
+      g.fillRoundedRect(ox + 4, oy + 6, ow, oh, 4);
 
       // 2.5D extruded side/bottom lip
-      g.fillStyle(style.side, 1);
-      g.fillRoundedRect(ox, oy + elev, ow, oh, 3);
+      g.fillStyle(sideCol, 1);
+      g.fillRoundedRect(ox, oy + elev, ow, oh, 4);
 
-      // Top face shifted slightly upward for elevation illusion
-      g.fillStyle(style.top, 1);
-      g.fillRoundedRect(ox, oy - 1, ow, oh - 2, 3);
-      g.lineStyle(1.2, style.stroke, 0.85);
-      g.strokeRoundedRect(ox, oy - 1, ow, oh - 2, 3);
+      // Top face
+      g.fillStyle(topCol, 1);
+      g.fillRoundedRect(ox, oy - 1, ow, oh - 2, 4);
+      g.lineStyle(1.6, strokeCol, 0.95);
+      g.strokeRoundedRect(ox, oy - 1, ow, oh - 2, 4);
 
-      // Inner top highlight
-      g.lineStyle(1, 0xffffff, 0.14);
+      // Specular highlight edge
+      g.lineStyle(1, 0xffffff, 0.28);
       g.lineBetween(ox + 3, oy + 1, ox + ow - 3, oy + 1);
+
+      // Glowing Energy Core / Rune on Pillars and Walls
+      if (obs.type === "pillar" || obs.type === "wall") {
+        const cx = ox + ow / 2;
+        const cy = oy + oh / 2 - 1;
+        g.fillStyle(biome.obsCore, 0.9);
+        g.fillCircle(cx, cy, 3.5);
+        g.lineStyle(1, 0xffffff, 0.75);
+        g.strokeCircle(cx, cy, 3.5);
+      }
+    }
+
+    // Spawn Subtle Animated Drifting Ambient Biome Particles
+    for (let i = 0; i < 24; i++) {
+      const rx = Math.random() * mapW;
+      const ry = Math.random() * mapH;
+      const pt = this.add
+        .circle(rx, ry, 1.5 + Math.random() * 1.5, i % 2 === 0 ? biome.accent1 : biome.accent2, 0.45)
+        .setDepth(3);
+      this.ambientParticles.push(pt);
+      this.tweens.add({
+        targets: pt,
+        y: ry - 18 - Math.random() * 20,
+        alpha: 0.08,
+        duration: 2400 + Math.random() * 1800,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
     }
 
     if (!this.userInteracted) {
@@ -369,48 +556,89 @@ export class BattleArenaScene extends Phaser.Scene {
       const isFire = zone.kind === "fire";
       const fill = isFire ? 0xf97316 : 0x06b6d4;
       const stroke = isFire ? 0xef4444 : 0x38bdf8;
+      const core = isFire ? 0xfef08a : 0xe0f2fe;
+
       for (const [tx, ty] of zone.tiles) {
         const px = tx * this.tileSize + 2;
         const py = ty * this.tileSize + 2;
-        g.fillStyle(fill, 0.3);
-        g.fillRect(px, py, this.tileSize - 4, this.tileSize - 4);
-        g.lineStyle(1.2, stroke, 0.75);
-        g.strokeRect(px, py, this.tileSize - 4, this.tileSize - 4);
+        const sz = this.tileSize - 4;
+
+        // Outer heat / wave distortion glow
+        g.fillStyle(fill, 0.28);
+        g.fillRoundedRect(px, py, sz, sz, 3);
+        g.lineStyle(1.5, stroke, 0.85);
+        g.strokeRoundedRect(px, py, sz, sz, 3);
+
+        // Inner glowing core
+        const corePad = sz * 0.28;
+        g.fillStyle(core, 0.45);
+        g.fillRoundedRect(px + corePad, py + corePad, sz - corePad * 2, sz - corePad * 2, 2);
+
+        // Corner warning accents
+        g.lineStyle(1.5, isFire ? 0xfacc15 : 0x22d3ee, 0.9);
+        g.lineBetween(px, py + 3, px, py);
+        g.lineBetween(px, py, px + 3, py);
+        g.lineBetween(px + sz, py + sz - 3, px + sz, py + sz);
+        g.lineBetween(px + sz, py + sz, px + sz - 3, py + sz);
       }
     }
 
-    // Bhaumastra Earth Walls (2.5D earthen blocks)
+    // Bhaumastra Earth Walls (2.5D monolithic runic blocks with golden veins)
     for (const wall of state.earth_walls ?? []) {
       if (wall.remaining_ticks <= 0) continue;
       for (const [tx, ty] of wall.tiles) {
         const px = tx * this.tileSize + 2;
         const py = ty * this.tileSize + 2;
         const w = this.tileSize - 4;
-        g.fillStyle(0x000000, 0.4);
-        g.fillRoundedRect(px + 3, py + 4, w, w, 3);
-        g.fillStyle(0x78350f, 1);
-        g.fillRoundedRect(px, py + 3, w, w, 3);
-        g.fillStyle(0xb45309, 1);
-        g.fillRoundedRect(px, py - 1, w, w - 2, 3);
-        g.lineStyle(1.5, 0xf59e0b, 0.9);
-        g.strokeRoundedRect(px, py - 1, w, w - 2, 3);
+
+        // Shadow
+        g.fillStyle(0x000000, 0.55);
+        g.fillRoundedRect(px + 4, py + 6, w, w, 4);
+
+        // Base & Top
+        g.fillStyle(0x451a03, 1);
+        g.fillRoundedRect(px, py + 4, w, w, 4);
+        g.fillStyle(0x92400e, 1);
+        g.fillRoundedRect(px, py - 1, w, w - 2, 4);
+        g.lineStyle(1.8, 0xf59e0b, 0.95);
+        g.strokeRoundedRect(px, py - 1, w, w - 2, 4);
+
+        // Golden Runic energy fissure running through center
+        g.lineStyle(1.5, 0xfef08a, 0.85);
+        g.lineBetween(px + 4, py + w * 0.4, px + w * 0.5, py + w * 0.3);
+        g.lineBetween(px + w * 0.5, py + w * 0.3, px + w - 4, py + w * 0.6);
       }
     }
 
-    // Brahmastra Pending Explosions (pulsing warning reticle)
+    // Brahmastra Pending Explosions (High-tech orbital targeting array with neon warning brackets)
     for (const exp of state.pending_explosions ?? []) {
       if (exp.countdown <= 0) continue;
       for (const [tx, ty] of exp.tiles) {
         const px = tx * this.tileSize + 1;
         const py = ty * this.tileSize + 1;
-        g.fillStyle(0xef4444, 0.22);
-        g.fillRect(px, py, this.tileSize - 2, this.tileSize - 2);
-        g.lineStyle(1.5, 0xfacc15, 0.9);
-        g.strokeRect(px, py, this.tileSize - 2, this.tileSize - 2);
+        const w = this.tileSize - 2;
+
+        g.fillStyle(0xef4444, 0.28);
+        g.fillRect(px, py, w, w);
+        g.lineStyle(1.2, 0xfacc15, 0.7);
+        g.strokeRect(px, py, w, w);
       }
+
+      // Orbital target lock crosshairs & reticle
       const c = this.tileToWorld(exp.center[0], exp.center[1]);
+      const rad = this.tileSize * 1.5;
+
+      g.lineStyle(2, 0xef4444, 0.9);
+      g.strokeCircle(c.x, c.y, rad);
       g.lineStyle(2, 0xfef08a, 0.95);
-      g.strokeCircle(c.x, c.y, this.tileSize * 0.45);
+      g.strokeCircle(c.x, c.y, this.tileSize * 0.5);
+
+      // 4 Cardinal targeting tick lines
+      g.lineStyle(2, 0xfacc15, 0.95);
+      g.lineBetween(c.x - rad - 6, c.y, c.x - rad + 6, c.y);
+      g.lineBetween(c.x + rad - 6, c.y, c.x + rad + 6, c.y);
+      g.lineBetween(c.x, c.y - rad - 6, c.x, c.y - rad + 6);
+      g.lineBetween(c.x, c.y + rad - 6, c.x, c.y + rad + 6);
     }
   }
 
@@ -422,50 +650,65 @@ export class BattleArenaScene extends Phaser.Scene {
       if (!vis) {
         const container = this.add.container(world.x, world.y).setDepth(10);
 
-        // Ground shadow beneath bot for 2.5D depth
+        // Ground shadow beneath warrior for 2.5D RPG depth
         const shadow = this.add.ellipse(
           2,
-          this.tileSize * 0.3,
-          this.tileSize * 0.72,
           this.tileSize * 0.34,
+          this.tileSize * 0.85,
+          this.tileSize * 0.4,
           0x000000,
-          0.45
+          0.55
         );
         container.add(shadow);
 
+        // Pulsing Cyber-Chakra team aura ring beneath warrior feet
+        const teamAuraColor = bot.team === "blue" ? 0x00f0ff : 0xff4500;
+        const auraRing = this.add.circle(0, 0, this.tileSize * 0.48, teamAuraColor, 0.1);
+        auraRing.setStrokeStyle(1.8, teamAuraColor, 0.75);
+        container.add(auraRing);
+        this.tweens.add({
+          targets: auraRing,
+          scale: 1.14,
+          alpha: 0.45,
+          duration: 1100,
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        });
+
         let visionRing: Phaser.GameObjects.Arc | undefined;
         if (bot.team === "blue") {
-          visionRing = this.add.circle(0, 0, this.tileSize * 5, 0x06b6d4, 0.035);
-          visionRing.setStrokeStyle(1, 0x06b6d4, 0.2);
+          visionRing = this.add.circle(0, 0, this.tileSize * 5, 0x06b6d4, 0.04);
+          visionRing.setStrokeStyle(1.2, 0x06b6d4, 0.22);
           visionRing.setVisible(this.showVision);
           container.add(visionRing);
         }
 
-        const shieldRing = this.add.circle(0, 0, this.tileSize * 0.5, 0x38bdf8, 0.14);
-        shieldRing.setStrokeStyle(2, 0x38bdf8, 0.9);
+        const shieldRing = this.add.circle(0, 0, this.tileSize * 0.56, 0x38bdf8, 0.16);
+        shieldRing.setStrokeStyle(2, 0x38bdf8, 0.95);
         shieldRing.setVisible(false);
         container.add(shieldRing);
 
-        const barrierRing = this.add.circle(0, 0, this.tileSize * 0.56, 0xf59e0b, 0.16);
+        const barrierRing = this.add.circle(0, 0, this.tileSize * 0.62, 0xf59e0b, 0.18);
         barrierRing.setStrokeStyle(2.5, 0xfacc15, 0.95);
         barrierRing.setVisible(false);
         container.add(barrierRing);
 
-        const bindRing = this.add.circle(0, 0, this.tileSize * 0.46, 0xa855f7, 0.16);
+        const bindRing = this.add.circle(0, 0, this.tileSize * 0.52, 0xa855f7, 0.18);
         bindRing.setStrokeStyle(2, 0xc084fc, 0.95);
         bindRing.setVisible(false);
         container.add(bindRing);
 
-        const slowRing = this.add.circle(0, 0, this.tileSize * 0.44, 0x06b6d4, 0.12);
+        const slowRing = this.add.circle(0, 0, this.tileSize * 0.5, 0x06b6d4, 0.14);
         slowRing.setStrokeStyle(1.5, 0x22d3ee, 0.85);
         slowRing.setVisible(false);
         container.add(slowRing);
 
         const sleepText = this.add
-          .text(this.tileSize * 0.35, -this.tileSize * 0.6, "Zzz", {
-            fontSize: "10px",
+          .text(this.tileSize * 0.4, -this.tileSize * 0.72, "Zzz", {
+            fontSize: "11px",
             fontStyle: "bold",
-            fontFamily: "monospace",
+            fontFamily: "JetBrains Mono, monospace",
             color: "#C4B5FD",
           })
           .setVisible(false);
@@ -473,45 +716,48 @@ export class BattleArenaScene extends Phaser.Scene {
 
         const texKey = `${bot.variant}_${bot.team}`;
         const sprite = this.add.image(0, -2, texKey);
-        const spriteSize = this.tileSize * 0.88;
+        const spriteSize = this.tileSize * 1.18;
         sprite.setDisplaySize(spriteSize, spriteSize);
         container.add(sprite);
 
-        // Subtle idle bob
+        // Subtle warrior breathing/hover bob
         this.tweens.add({
           targets: sprite,
-          y: -4,
-          duration: 900,
+          y: -5,
+          duration: 950,
           yoyo: true,
           repeat: -1,
           ease: "Sine.easeInOut",
         });
 
-        const barW = this.tileSize * 0.9;
-        const hpBg = this.add.rectangle(0, -this.tileSize * 0.62, barW, 5, 0x0b0f14, 0.92);
-        hpBg.setStrokeStyle(1, 0x334155, 0.85);
+        const barW = this.tileSize * 1.05;
+        const hpBg = this.add.rectangle(0, -this.tileSize * 0.72, barW, 6, 0x05070d, 0.95);
+        hpBg.setStrokeStyle(1, 0x334155, 0.9);
         const hpFill = this.add.rectangle(
           -barW / 2,
-          -this.tileSize * 0.62,
+          -this.tileSize * 0.72,
           barW,
-          4,
-          bot.team === "blue" ? 0x06b6d4 : 0xf97316
+          5,
+          bot.team === "blue" ? 0x00f0ff : 0xff4500
         );
         hpFill.setOrigin(0, 0.5);
 
         const enFill = this.add.rectangle(
           -barW / 2,
-          -this.tileSize * 0.62 + 4,
+          -this.tileSize * 0.72 + 4.5,
           barW,
           2,
-          0x38bdf8
+          0xfacc15
         );
         enFill.setOrigin(0, 0.5);
 
-        const label = this.add.text(0, this.tileSize * 0.5, bot.id, {
+        const label = this.add.text(0, this.tileSize * 0.54, bot.id.toUpperCase(), {
           fontSize: "9px",
-          fontFamily: "monospace",
+          fontStyle: "bold",
+          fontFamily: "JetBrains Mono, monospace",
           color: bot.team === "blue" ? "#67E8F9" : "#FDBA74",
+          backgroundColor: "#05070Dcc",
+          padding: { x: 4, y: 1 },
         });
         label.setOrigin(0.5, 0);
 
@@ -519,6 +765,7 @@ export class BattleArenaScene extends Phaser.Scene {
         vis = {
           container,
           shadow,
+          auraRing,
           sprite,
           hpBg,
           hpFill,
@@ -550,21 +797,23 @@ export class BattleArenaScene extends Phaser.Scene {
       vis.slowRing.setVisible(bot.alive && bot.slowed_ticks > 0);
       vis.sleepText.setVisible(bot.alive && (bot.sleep_ticks ?? 0) > 0);
 
-      const barW = this.tileSize * 0.9;
+      const barW = this.tileSize * 1.05;
       const hpRatio = Math.max(0, bot.hp / Math.max(1, bot.max_hp));
-      vis.hpFill.setDisplaySize(barW * hpRatio, 4);
+      vis.hpFill.setDisplaySize(barW * hpRatio, 5);
       vis.hpFill.setFillStyle(
-        hpRatio > 0.35 ? (bot.team === "blue" ? 0x06b6d4 : 0xf97316) : 0xef4444
+        hpRatio > 0.35 ? (bot.team === "blue" ? 0x00f0ff : 0xff4500) : 0xef4444
       );
 
       const enRatio = Math.max(0, bot.energy / Math.max(1, bot.max_energy));
       vis.enFill.setDisplaySize(barW * enRatio, 2);
 
       if (!bot.alive) {
-        vis.container.setAlpha(0.28);
+        vis.container.setAlpha(0.26);
+        vis.auraRing.setVisible(false);
         if (vis.visionRing) vis.visionRing.setVisible(false);
       } else {
         vis.container.setAlpha(1);
+        vis.auraRing.setVisible(true);
         if (vis.visionRing) vis.visionRing.setVisible(this.showVision);
       }
     }

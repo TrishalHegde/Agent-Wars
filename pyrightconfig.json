@@ -1,0 +1,13 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": [
+    "backend",
+    "agent-runtime"
+  ],
+  "exclude": [
+    ".venv",
+    "frontend",
+    "**/__pycache__"
+  ]
+}

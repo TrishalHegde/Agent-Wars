@@ -1,16 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Bot Beta: Astra Weaver (Red/Orange) - Top-down facing right -->
-  <g stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round">
-    <polygon points="16,10 34,10 38,18 14,18" fill="#EA580C"/>
-    <polygon points="16,54 34,54 38,46 14,46" fill="#EA580C"/>
-    <circle cx="25" cy="14" r="3" fill="#FF7043"/>
-    <circle cx="25" cy="50" r="3" fill="#FF7043"/>
-    <rect x="38" y="28" width="20" height="8" rx="2" fill="#475569"/>
-    <rect x="54" y="29.5" width="6" height="5" fill="#FF7043"/>
-    <polygon points="10,24 22,16 40,16 48,32 40,48 22,48 10,40" fill="#B91C1C"/>
-    <polygon points="16,26 24,20 37,20 43,32 37,44 24,44 16,38" fill="#1E293B"/>
-    <circle cx="29" cy="32" r="7" fill="#334155"/>
-    <circle cx="29" cy="32" r="3.5" fill="#FF7043"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="auraR2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#EC4899" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="64" r="56" fill="url(#auraR2)"/>
+  <circle cx="52" cy="64" r="38" fill="none" stroke="#FB923C" stroke-width="1.8" stroke-dasharray="8 4"/>
+  <polygon points="52,26 85,45 85,83 52,102 19,83 19,45" fill="none" stroke="#F43F5E" stroke-width="1.5" opacity="0.65"/>
 
+  <path d="M16 36 L52 44 L52 84 L16 92 L28 64 Z" fill="#4C0519" stroke="#FB923C" stroke-width="2"/>
+  <path d="M22 48 L48 52 L48 76 L22 80 Z" fill="#F97316" opacity="0.45"/>
+
+  <path d="M46 34 L76 40 L92 48 L84 56 L50 48 Z" fill="#1C1917" stroke="#FB923C" stroke-width="2"/>
+  <path d="M46 94 L76 88 L92 80 L84 72 L50 80 Z" fill="#1C1917" stroke="#FB923C" stroke-width="2"/>
+  <line x1="92" y1="22" x2="92" y2="106" stroke="#FB923C" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="106" cy="64" r="13" fill="#FF4500" opacity="0.35" stroke="#FACC15" stroke-width="2"/>
+  <circle cx="106" cy="64" r="6" fill="#FFFFFF"/>
+
+  <polygon points="42,46 68,50 76,64 68,78 42,82 34,64" fill="#292524" stroke="#FACC15" stroke-width="2.2"/>
+  <circle cx="62" cy="64" r="8" fill="#1C1917" stroke="#FACC15" stroke-width="1.8"/>
+  <circle cx="65" cy="64" r="4" fill="#FF4500"/>
+</svg>

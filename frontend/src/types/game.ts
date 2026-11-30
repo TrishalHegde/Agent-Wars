@@ -287,3 +287,87 @@ export interface TeamStats {
   total_deaths: number;
 }
 
+// ---------------------------------------------------------------------------
+// Authentication & User Profile
+// ---------------------------------------------------------------------------
+
+export interface UserStats {
+  wins: number;
+  losses: number;
+  draws: number;
+  total_matches: number;
+  rating: number;
+}
+
+export interface UserProfile {
+  user_id: string;
+  username: string;
+  team_name: string;
+  callsign: string;
+  avatar: string;
+  allotted_astra: string;
+  allotment_method: string;
+  title: string;
+  stats: UserStats;
+  created_at: string;
+  token?: string;
+}
+
+export interface AuthResponse {
+  success: boolean;
+  token: string;
+  user: UserProfile;
+  message: string;
+}
+
+// ---------------------------------------------------------------------------
+// Astra Allotment: Quiz & Wheel
+// ---------------------------------------------------------------------------
+
+export interface QuizOption {
+  id: string;
+  text: string;
+  affinity: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  prompt: string;
+  options: QuizOption[];
+}
+
+export interface AstraAllotmentResult {
+  astra: string;
+  name: string;
+  sanskrit_name: string;
+  element: string;
+  affinity_title: string;
+  description: string;
+  tactical_role: string;
+  method: string;
+  allotted_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Player-to-Player (PvP) Rooms
+// ---------------------------------------------------------------------------
+
+export interface PvPRoomInfo {
+  room_code: string;
+  host_user_id: string;
+  host_username: string;
+  host_team_name: string;
+  host_astra: string;
+  guest_user_id?: string | null;
+  guest_username?: string | null;
+  guest_team_name?: string | null;
+  guest_astra?: string | null;
+  map_id: string;
+  status: "waiting" | "ready" | "running" | "completed" | "cancelled";
+  match_id?: string | null;
+  winner?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+

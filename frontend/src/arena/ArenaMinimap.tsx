@@ -106,10 +106,13 @@ export const ArenaMinimap: React.FC<ArenaMinimapProps> = ({
   };
 
   return (
-    <div className="bg-[#0B0F14]/90 border border-slate-700 rounded-xs p-1 shadow-lg">
-      <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 px-0.5 mb-0.5">
-        <span>MINIMAP</span>
-        <span>
+    <div className="bg-[#060A13]/85 backdrop-blur-md border border-cyan-500/30 rounded-md p-1.5 shadow-[0_0_20px_rgba(0,0,0,0.75)]">
+      <div className="flex items-center justify-between text-[9px] font-display font-bold tracking-wider text-cyan-300 px-0.5 mb-1">
+        <span className="flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+          RADAR
+        </span>
+        <span className="text-slate-400 font-mono-tech font-normal">
           {mapDef.width}x{mapDef.height}
         </span>
       </div>
@@ -119,7 +122,7 @@ export const ArenaMinimap: React.FC<ArenaMinimapProps> = ({
         height={size}
         onClick={handleClick}
         title="Click to pan camera"
-        className="cursor-crosshair block"
+        className="cursor-crosshair block rounded-xs"
       />
     </div>
   );
