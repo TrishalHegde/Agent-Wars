@@ -1,16 +1,22 @@
 import {
+  AdminAuditLogEntry,
+  AdminSubmissionSummary,
   AstraAllotmentResult,
   AstraDefinition,
   AuthResponse,
   BatchMatchResponse,
+  EventConfig,
+  ManagedMatchRecord,
   MapDefinition,
   MatchState,
   MovementRulesConfig,
+  NotificationRecord,
   OpponentInfo,
   PvPRoomInfo,
   QuizQuestion,
   SubmissionRecord,
   TeamStats,
+  TournamentResponse,
   UserProfile,
 } from "../types/game";
 
@@ -274,6 +280,155 @@ export const api = {
     jsonFetch<MatchState>(`/api/pvp/rooms/${roomCode}/start`, {
       method: "POST",
     }),
+
+  getMatch: (matchId: string) => jsonFetch<MatchState>(`/api/matches/${matchId}`),
+
+  // --- Public Event, Leaderboard, Spectator & Docs (WS-05, WS-06, WS-07, WS-08) ---
+  getPublicEventInfo: () => jsonFetch<EventConfig>("/api/event/public-info"),
+
+  getLeaderboard: () => jsonFetch<UserProfile[]>("/api/leaderboard"),
+
+  listTournaments: () => jsonFetch<TournamentResponse[]>("/api/tournaments"),
+
+  getTournament: (tournamentId: string) =>
+    jsonFetch<TournamentResponse>(`/api/tournaments/${tournamentId}`),
+
+  getParticipantDashboard: () =>
+    jsonFetch<{
+      profile: UserProfile;
+      event_config: EventConfig;
+      submissions: SubmissionRecord[];
+      matches: ManagedMatchRecord[];
+      upcoming_fixtures: Array<{
+        tournament_name: string;
+        round_number: number;
+        status: string;
+        opponent_username?: string | null;
+        match_id?: string | null;
+      }>;
+      notifications: NotificationRecord[];
+    }>("/api/participant/dashboard"),
+
+  listSpectatorMatches: () =>
+    jsonFetch<ManagedMatchRecord[]>("/api/spectator/matches"),
+
+  getEventGuide: () =>
+    jsonFetch<{
+      version: string;
+      bot_api: Record<string, unknown>;
+      policies: Record<string, unknown>;
+      organizer_runbook: string[];
+    }>("/api/docs/event-guide"),
+
+  // --- Organizer / Admin Command Center (WS-04, WS-05) ---
+  getAdminOverview: () =>
+    jsonFetch<{
+      event_config: EventConfig;
+      health: { backend: boolean; database: boolean; agent_runtime: boolean };
+      counts: Record<string, number>;
+    }>("/api/admin/overview"),
+
+  updateEventConfig: (payload: Partial<EventConfig> & { reason?: string }) =>
+    jsonFetch<EventConfig>("/api/admin/event-config", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  adminListUsers: () => jsonFetch<UserProfile[]>("/api/admin/users"),
+
+  adminUpdateUserStatus: (
+    userId: string,
+    payload: { status?: string; role?: string; submission_locked?: boolean; reason: string }
+  ) =>
+    jsonFetch<UserProfile>(`/api/admin/users/${userId}/status`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adminListSubmissions: () =>
+    jsonFetch<AdminSubmissionSummary[]>("/api/admin/submissions"),
+
+  adminGetSubmission: (submissionId: string) =>
+    jsonFetch<SubmissionRecord>(`/api/admin/submissions/${submissionId}`),
+
+  adminReviewSubmission: (
+    submissionId: string,
+    payload: { lifecycle_status: "APPROVED" | "REJECTED" | "LOCKED"; notes?: string; reason?: string }
+  ) =>
+    jsonFetch<SubmissionRecord>(`/api/admin/submissions/${submissionId}/review`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adminLockAllSubmissions: () =>
+    jsonFetch<{ locked_players: number; submissions_locked: boolean }>(
+      "/api/admin/submissions/lock-all",
+      { method: "POST" }
+    ),
+
+  adminArrangeMatch: (payload: {
+    blue_user_id: string;
+    red_user_id: string;
+    map_id: string;
+    blue_astra?: string;
+    red_astra?: string;
+    use_locked_submissions?: boolean;
+    speed?: number;
+    seed?: number;
+    match_type?: string;
+    reason?: string;
+  }) =>
+    jsonFetch<ManagedMatchRecord>("/api/admin/matches/arrange", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adminListMatches: (status?: string) =>
+    jsonFetch<ManagedMatchRecord[]>(
+      status ? `/api/admin/matches?status=${encodeURIComponent(status)}` : "/api/admin/matches"
+    ),
+
+  adminMatchAction: (
+    matchId: string,
+    payload: { action: string; winner?: string; reason: string }
+  ) =>
+    jsonFetch<ManagedMatchRecord>(`/api/admin/matches/${matchId}/action`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adminListAuditLogs: () =>
+    jsonFetch<AdminAuditLogEntry[]>("/api/admin/audit-logs"),
+
+  adminCreateTournament: (payload: {
+    name: string;
+    map_id: string;
+    format?: string;
+    participant_user_ids?: string[];
+  }) =>
+    jsonFetch<TournamentResponse>("/api/admin/tournaments/create", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adminStartTournamentFixture: (tournamentId: string, fixtureId: string) =>
+    jsonFetch<ManagedMatchRecord>(
+      `/api/admin/tournaments/${tournamentId}/fixtures/${fixtureId}/start`,
+      { method: "POST" }
+    ),
+
+  adminResolveTournamentFixture: (
+    tournamentId: string,
+    fixtureId: string,
+    payload: { winner_user_id: string; reason: string }
+  ) =>
+    jsonFetch<TournamentResponse>(
+      `/api/admin/tournaments/${tournamentId}/fixtures/${fixtureId}/resolve`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
 
   connectMatchWs: (
     matchId: string,

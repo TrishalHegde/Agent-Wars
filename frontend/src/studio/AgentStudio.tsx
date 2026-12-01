@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   Swords,
   User,
+  Trophy,
 } from "lucide-react";
 import { api } from "../services/api";
 import {
@@ -47,6 +48,9 @@ interface AgentStudioProps {
   onOpenAuth?: () => void;
   onOpenAstraAllotment?: () => void;
   onOpenPvP?: () => void;
+  onOpenAdmin?: () => void;
+  onOpenTournaments?: () => void;
+  onOpenParticipantHub?: () => void;
 }
 
 export const AgentStudio: React.FC<AgentStudioProps> = ({
@@ -58,7 +62,15 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
   onOpenAuth,
   onOpenAstraAllotment,
   onOpenPvP,
+  onOpenAdmin,
+  onOpenTournaments,
+  onOpenParticipantHub,
 }) => {
+  const blueTeamId = user?.user_id ?? "team_blue";
+  const resolveTeamId = useCallback(
+    (slot: "team_blue" | "team_red") => (slot === "team_blue" ? blueTeamId : "team_red"),
+    [blueTeamId]
+  );
   const [maps, setMaps] = useState<MapDefinition[]>([]);
   const [opponents, setOpponents] = useState<OpponentInfo[]>([]);
   const [astras, setAstras] = useState<AstraDefinition[]>([]);
@@ -124,9 +136,9 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
       api.listMaps(),
       api.listOpponents(),
       api.listAstras(),
-      api.getWorkspace("team_blue"),
+      api.getWorkspace(blueTeamId),
       api.getWorkspace("team_red"),
-      api.listSubmissions("team_blue"),
+      api.listSubmissions(blueTeamId),
       api.listSubmissions("team_red"),
     ])
       .then(([m, o, aList, blueWs, redWs, blueSubs, redSubs]) => {
@@ -140,7 +152,9 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
         } else if (m.length > 0 && !m.some((x) => x.id === selectedMapId)) {
           setSelectedMapId(m[0].id);
         }
-        pushLog("Agent Studio initialized. Blue & Red team workspaces loaded.");
+        pushLog(
+          `Agent Studio initialized (${user ? `Squad: ${user.team_name}` : "Guest Sandbox"}).`
+        );
       })
       .catch((err) => {
         pushLog(`Initialization error: ${err.message}`);
@@ -149,7 +163,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
     return () => {
       wsRef.current?.close();
     };
-  }, [initialMapId, pushLog]);
+  }, [initialMapId, blueTeamId, user, pushLog]);
 
   useEffect(() => {
     if (user?.allotted_astra) {
@@ -177,13 +191,13 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
 
   const handleSave = useCallback(async () => {
     try {
-      await api.saveWorkspace(workspaces[editingTeam], editingTeam);
+      await api.saveWorkspace(workspaces[editingTeam], resolveTeamId(editingTeam));
       setDirtyByTeam((prev) => ({ ...prev, [editingTeam]: false }));
       pushLog(`${editingTeam === "team_blue" ? "Blue" : "Red"} workspace saved.`);
     } catch (err: unknown) {
       pushLog(`Save failed: ${(err as Error).message}`);
     }
-  }, [editingTeam, workspaces, pushLog]);
+  }, [editingTeam, workspaces, resolveTeamId, pushLog]);
 
   // Ctrl+S shortcut
   useEffect(() => {
@@ -200,20 +214,21 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
   // Debounced autosave for active team
   useEffect(() => {
     if (!dirty || Object.keys(files).length === 0) return;
-    const targetTeam = editingTeam;
+    const targetSlot = editingTeam;
+    const targetBackendId = resolveTeamId(targetSlot);
     const targetFiles = files;
     const timer = setTimeout(() => {
       api
-        .saveWorkspace(targetFiles, targetTeam)
-        .then(() => setDirtyByTeam((prev) => ({ ...prev, [targetTeam]: false })))
+        .saveWorkspace(targetFiles, targetBackendId)
+        .then(() => setDirtyByTeam((prev) => ({ ...prev, [targetSlot]: false })))
         .catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
-  }, [dirty, editingTeam, files]);
+  }, [dirty, editingTeam, files, resolveTeamId]);
 
   const handleResetCode = async () => {
     try {
-      const res = await api.resetWorkspace(editingTeam);
+      const res = await api.resetWorkspace(resolveTeamId(editingTeam));
       setWorkspaces((prev) => ({ ...prev, [editingTeam]: res.files }));
       setDirtyByTeam((prev) => ({ ...prev, [editingTeam]: false }));
       pushLog(
@@ -226,7 +241,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
 
   const handleValidate = async () => {
     try {
-      const res = await api.validateAgent(files, editingTeam);
+      const res = await api.validateAgent(files, resolveTeamId(editingTeam));
       if (res.valid) {
         pushLog(
           `[${editingTeam === "team_blue" ? "BLUE" : "RED"}] Validation PASSED: Syntax, TeamAgent interface, and smoke test OK.`
@@ -246,7 +261,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
     try {
       wsRef.current?.close();
       await Promise.all([
-        api.saveWorkspace(workspaces.team_blue, "team_blue"),
+        api.saveWorkspace(workspaces.team_blue, blueTeamId),
         api.saveWorkspace(workspaces.team_red, "team_red"),
       ]);
       setDirtyByTeam({ team_blue: false, team_red: false });
@@ -259,7 +274,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
       }
 
       const state = await api.startMatch({
-        team_id: "team_blue",
+        team_id: blueTeamId,
         red_team_id: "team_red",
         map_id: selectedMapId,
         opponent_id: selectedOpponentId,
@@ -324,7 +339,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
   const handleSubmit = async () => {
     setBusy(true);
     try {
-      const rec = await api.submitAgent(files, editingTeam);
+      const rec = await api.submitAgent(files, resolveTeamId(editingTeam));
       setSubmissionsByTeam((prev) => ({
         ...prev,
         [editingTeam]: [rec, ...prev[editingTeam]],
@@ -470,6 +485,38 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
             >
               <Swords className="w-3.5 h-3.5" />
               PVP
+            </button>
+          )}
+
+          {onOpenTournaments && (
+            <button
+              onClick={onOpenTournaments}
+              title="Open Brackets & Leaderboard"
+              className="flex items-center gap-1 px-2 py-1 text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 rounded transition"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              BRACKETS
+            </button>
+          )}
+
+          {onOpenParticipantHub && (
+            <button
+              onClick={onOpenParticipantHub}
+              title="Open Squad Hub & SDK Docs"
+              className="flex items-center gap-1 px-2 py-1 text-xs font-mono-tech bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 rounded transition"
+            >
+              <User className="w-3.5 h-3.5 text-cyan-400" />
+              HUB
+            </button>
+          )}
+
+          {user?.role === "admin" && onOpenAdmin && (
+            <button
+              onClick={onOpenAdmin}
+              title="Open Organizer Admin Command Center"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs font-display font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded transition"
+            >
+              ADMIN
             </button>
           )}
 

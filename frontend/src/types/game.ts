@@ -210,6 +210,8 @@ export interface SubmissionRecord {
   code_snapshot: Record<string, string>;
   validation_status: string;
   validation_report: string;
+  lifecycle_status?: string;
+  is_locked?: boolean;
   created_at: string;
 }
 
@@ -305,6 +307,10 @@ export interface UserProfile {
   team_name: string;
   callsign: string;
   avatar: string;
+  role: "player" | "admin" | string;
+  status: "active" | "disqualified" | "suspended" | string;
+  submission_locked: boolean;
+  locked_submission_id?: string | null;
   allotted_astra: string;
   allotment_method: string;
   title: string;
@@ -368,6 +374,110 @@ export interface PvPRoomInfo {
   winner?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Event Config, Admin Operations, Tournaments & Participant Hub
+// ---------------------------------------------------------------------------
+
+export interface EventConfig {
+  event_name: string;
+  registration_open: boolean;
+  submissions_locked: boolean;
+  match_creation_paused: boolean;
+  tournament_format: string;
+  max_players: number;
+  announcement: string;
+  updated_at: string;
+}
+
+export interface ManagedMatchRecord {
+  match_id: string;
+  match_type: string;
+  status: string;
+  blue_user_id: string;
+  blue_username: string;
+  blue_team_name: string;
+  red_user_id: string;
+  red_username: string;
+  red_team_name: string;
+  map_id: string;
+  blue_astra: string;
+  red_astra: string;
+  winner?: string | null;
+  reason?: string | null;
+  duration_ticks: number;
+  tournament_id?: string | null;
+  fixture_id?: string | null;
+  created_at: string;
+  completed_at?: string | null;
+}
+
+export interface AdminAuditLogEntry {
+  log_id: string;
+  actor_user_id: string;
+  actor_username: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  outcome: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface TournamentFixture {
+  fixture_id: string;
+  tournament_id: string;
+  round_number: number;
+  match_index: number;
+  blue_user_id?: string | null;
+  blue_username?: string | null;
+  blue_team_name?: string | null;
+  red_user_id?: string | null;
+  red_username?: string | null;
+  red_team_name?: string | null;
+  status: string;
+  match_id?: string | null;
+  winner_user_id?: string | null;
+  winner_side?: string | null;
+  resolution_note?: string | null;
+}
+
+export interface TournamentResponse {
+  tournament_id: string;
+  name: string;
+  map_id: string;
+  format: string;
+  status: string;
+  champion_user_id?: string | null;
+  champion_username?: string | null;
+  champion_team_name?: string | null;
+  fixtures: TournamentFixture[];
+  created_at: string;
+}
+
+export interface NotificationRecord {
+  notification_id: string;
+  user_id: string;
+  category: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface AdminSubmissionSummary {
+  submission_id: string;
+  team_id: string;
+  version: number;
+  validation_status: string;
+  validation_report: string;
+  lifecycle_status: string;
+  is_locked: boolean;
+  created_at: string;
+  username?: string | null;
+  team_name?: string | null;
 }
 
 

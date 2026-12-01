@@ -14,9 +14,12 @@ import {
   ChevronRight,
   Crosshair,
   Flame,
+  Trophy,
+  ShieldAlert,
+  BookOpen,
 } from "lucide-react";
 import { api } from "../services/api";
-import { MapDefinition, UserProfile } from "../types/game";
+import { EventConfig, MapDefinition, UserProfile } from "../types/game";
 import { MapPreview } from "../components/MapPreview";
 
 interface LandingPageProps {
@@ -26,6 +29,9 @@ interface LandingPageProps {
   onLogout: () => void;
   onOpenAstraAllotment: () => void;
   onOpenPvP: () => void;
+  onOpenAdmin: () => void;
+  onOpenTournaments: (tab?: "brackets" | "leaderboard" | "live") => void;
+  onOpenParticipantHub: (tab?: "dashboard" | "docs") => void;
 }
 
 const HERO_WARRIORS = [
@@ -99,12 +105,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onLogout,
   onOpenAstraAllotment,
   onOpenPvP,
+  onOpenAdmin,
+  onOpenTournaments,
+  onOpenParticipantHub,
 }) => {
   const [maps, setMaps] = useState<MapDefinition[]>([]);
   const [selectedHeroIdx, setSelectedHeroIdx] = useState(0);
+  const [eventCfg, setEventCfg] = useState<EventConfig | null>(null);
 
   useEffect(() => {
     api.listMaps().then(setMaps).catch(() => {});
+    api.getPublicEventInfo().then(setEventCfg).catch(() => {});
   }, []);
 
   const activeHero = HERO_WARRIORS[selectedHeroIdx];
@@ -128,7 +139,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-6 text-xs font-tactical font-semibold tracking-wider uppercase">
+          <div className="hidden lg:flex items-center gap-5 text-xs font-tactical font-semibold tracking-wider uppercase">
             <a href="#heroes" className="text-slate-300 hover:text-cyan-300 transition">
               WARRIORS
             </a>
@@ -138,15 +149,46 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#maps" className="text-slate-300 hover:text-cyan-300 transition">
               ARENAS
             </a>
+            <button
+              onClick={() => onOpenTournaments("brackets")}
+              className="text-slate-300 hover:text-cyan-300 transition flex items-center gap-1"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+              BRACKETS
+            </button>
+            <button
+              onClick={() => onOpenParticipantHub("docs")}
+              className="text-slate-300 hover:text-cyan-300 transition flex items-center gap-1"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+              DOCS &amp; HUB
+            </button>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs font-mono-tech">
+          <div className="flex items-center gap-2 text-xs font-mono-tech">
+            {user?.role === "admin" && (
+              <button
+                onClick={onOpenAdmin}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-[11px] rounded shadow-[0_0_18px_rgba(245,158,11,0.4)] transition"
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                ADMIN HQ
+              </button>
+            )}
+
+            <button
+              onClick={() => onOpenTournaments("live")}
+              className="lg:hidden flex items-center gap-1 px-2.5 py-1.5 bg-slate-900 border border-slate-700 text-slate-200 rounded"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+            </button>
+
             <button
               onClick={onOpenAstraAllotment}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/40 text-amber-300 rounded transition font-semibold"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">ASTRA ALLOTMENT</span>
+              <span className="hidden sm:inline">ASTRA</span>
             </button>
 
             <button
@@ -159,23 +201,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <button
               onClick={() => onOpenStudio()}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-display font-bold text-[11px] tracking-wider rounded shadow-[0_0_20px_rgba(0,240,255,0.3)] transition"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-display font-bold text-[11px] tracking-wider rounded shadow-[0_0_20px_rgba(0,240,255,0.3)] transition"
             >
               <Code2 className="w-3.5 h-3.5" />
               STUDIO
             </button>
 
             {user ? (
-              <div className="flex items-center gap-2.5 pl-2.5 border-l border-slate-800">
-                <div className="text-right">
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <button
+                  onClick={() => onOpenParticipantHub("dashboard")}
+                  title="Open Participant Dashboard"
+                  className="text-right hover:opacity-85 transition"
+                >
                   <div className="text-[11px] font-bold text-slate-100 flex items-center justify-end gap-1">
                     <User className="w-3 h-3 text-cyan-400" />
                     {user.username}
                   </div>
                   <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider">
-                    {user.allotted_astra}
+                    {user.role === "admin" ? "ORGANIZER" : user.allotted_astra}
                   </div>
-                </div>
+                </button>
                 <button
                   onClick={onLogout}
                   title="Logout"
@@ -203,6 +249,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </nav>
+
+      {/* Live Organizer Event Banner */}
+      {eventCfg?.announcement && (
+        <div className="bg-gradient-to-r from-cyan-950/80 via-[#0A1324] to-amber-950/60 border-b border-cyan-500/25 px-6 py-2">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech">
+            <div className="flex items-center gap-2 text-cyan-100">
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold uppercase text-[9px]">
+                {eventCfg.event_name}
+              </span>
+              <span>{eventCfg.announcement}</span>
+            </div>
+            <div className="flex items-center gap-3 text-[10px]">
+              <span className={eventCfg.submissions_locked ? "text-amber-300" : "text-emerald-300"}>
+                SUBMISSIONS: {eventCfg.submissions_locked ? "LOCKED" : "OPEN"}
+              </span>
+              <button
+                onClick={() => onOpenTournaments("leaderboard")}
+                className="text-cyan-300 hover:underline font-bold"
+              >
+                VIEW STANDINGS →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CINEMATIC HERO SECTION */}
       <section className="relative overflow-hidden border-b border-cyan-500/20">

@@ -42,6 +42,8 @@ class SubmissionRecord(BaseModel):
     code_snapshot: Dict[str, str]
     validation_status: str
     validation_report: str
+    lifecycle_status: str = "APPROVED"  # UPLOADED, VALIDATING, TESTING, APPROVED, REJECTED, LOCKED
+    is_locked: bool = False
     created_at: str
 
 
