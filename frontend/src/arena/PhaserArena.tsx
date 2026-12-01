@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Phaser from "phaser";
-import { ZoomIn, ZoomOut, Maximize2, Crosshair, Scan, X } from "lucide-react";
+import { ZoomIn, ZoomOut, Maximize2, Crosshair, Scan, X, Volume2, VolumeX } from "lucide-react";
 import { MapDefinition, MatchState } from "../types/game";
 import { BattleArenaScene } from "./BattleArenaScene";
 import { ArenaMinimap } from "./ArenaMinimap";
-import { playAttackSfx, playAstraSfx, playKillSfx, playVictorySfx } from "../audio/soundEffects";
+import { playAttackSfx, playAstraSfx, playKillSfx, playVictorySfx, isSfxMuted, setSfxMuted } from "../audio/soundEffects";
 
 interface PhaserArenaProps {
   mapDef: MapDefinition | null;
@@ -33,6 +33,7 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
   const lastAnnouncedTickRef = useRef<number>(-1);
 
   const [autoFollow, setAutoFollow] = useState(true);
+  const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const [dismissedMatchId, setDismissedMatchId] = useState<string | null>(null);
@@ -275,8 +276,21 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
         )}
       </div>
 
-      {/* Floating Glass Camera Controls + Fullscreen / Exit Cross */}
+      {/* Floating Glass Camera Controls + SFX + Fullscreen / Exit Cross */}
       <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-[#060A13]/90 backdrop-blur-md border border-cyan-500/30 rounded-md p-1 shadow-xl">
+        <button
+          onClick={() => {
+            const next = !isSfxMuted();
+            setSfxMuted(next);
+            setSfxMutedState(next);
+          }}
+          title={sfxMuted ? "Unmute Combat SFX" : "Mute Combat SFX"}
+          className={`p-1.5 rounded transition-colors cursor-pointer ${
+            sfxMuted ? "text-slate-500 hover:text-slate-300" : "text-cyan-300 hover:bg-cyan-500/20"
+          }`}
+        >
+          {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+        </button>
         <button
           onClick={() => sceneRef.current?.zoomIn()}
           title="Zoom In"
