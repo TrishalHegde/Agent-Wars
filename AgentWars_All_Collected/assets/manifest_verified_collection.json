@@ -1,0 +1,754 @@
+[
+  {
+    "path": "assets/source_sheets/bots_8_source_sheet.png",
+    "category": "source_sheets",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  {
+    "path": "assets/source_sheets/astra_10_effects_source_sheet.png",
+    "category": "source_sheets",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/source_sheets/structures_16_source_sheet.png",
+    "category": "source_sheets",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  {
+    "path": "assets/source_sheets/bot_concept_sheet_4.png",
+    "category": "source_sheets",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  {
+    "path": "assets/source_sheets/remaining_asset_sheet.png",
+    "category": "source_sheets",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  {
+    "path": "assets/bots/recon.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/guardian.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/assault.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/support.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/striker.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/artillery.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/heavy.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/bots/elite.png",
+    "category": "bots",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/nagapasha.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/agneyastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/brahmastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/mohanastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/manavastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/praswapastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/vayavyastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/varunastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/brahmadanda.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/astra/bhaumastra.png",
+    "category": "astra",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/lava.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/industrial_floor.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/metal_variation.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/clean_metal.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/ruined_floor.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/toxic.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/sand.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/dark_metal.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/energy.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/desert_cracked.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/damaged_metal.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/cracked_concrete.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/terrain/ruined_concrete.png",
+    "category": "terrain",
+    "width": 256,
+    "height": 256,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/industrial_machine.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/broken_building.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/large_crate.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/industrial_platform.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/large_bunker.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/turret.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/ruined_infrastructure.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/small_bunker.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/small_crate.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/cargo_container.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/reactor.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/generator.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/pillar.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/ruined_building.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/industrial_building.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/structures/machinery_cluster.png",
+    "category": "structures",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_06.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_09.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_13.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_08.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_11.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_04.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_03.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_07.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_02.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_01.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_14.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_05.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_12.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/obstacles/obstacle_10.png",
+    "category": "obstacles",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_15.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_14.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_26.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_01.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_22.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_28.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_21.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_17.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_18.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_23.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_08.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_05.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_03.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_27.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_04.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_10.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_07.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_24.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_20.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_06.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_19.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_25.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_09.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_11.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_02.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_12.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/environment_prop_16.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  },
+  {
+    "path": "assets/environment/industrial_prop_13.png",
+    "category": "environment",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "alpha": true
+  }
+]

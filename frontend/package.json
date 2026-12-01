@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",
+    "@types/three": "^0.187.0",
     "lucide-react": "^0.468.0",
     "phaser": "^3.87.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
@@ -25,4 +27,3 @@
     "vite": "^6.0.5"
   }
 }
-

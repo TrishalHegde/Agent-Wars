@@ -1,0 +1,16 @@
+{
+  "depthOrder": [
+    "ground",
+    "terrain_decoration",
+    "ground_effects",
+    "structures",
+    "obstacles",
+    "bots",
+    "projectiles",
+    "combat_effects",
+    "ui_overlays"
+  ],
+  "tileSizeSuggested": 64,
+  "mapFormat": "40x40 JSON grid",
+  "authoritativeMechanics": "server-side; rendering client is not authoritative"
+}

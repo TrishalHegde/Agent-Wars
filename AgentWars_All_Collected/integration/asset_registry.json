@@ -1,0 +1,29 @@
+{
+  "bot_assets": {
+    "assault": "assets/bots/assault.png",
+    "heavy": "assets/bots/heavy.png",
+    "recon": "assets/bots/recon.png",
+    "guardian": "assets/bots/guardian.png",
+    "striker": "assets/bots/striker.png",
+    "support": "assets/bots/support.png",
+    "artillery": "assets/bots/artillery.png",
+    "elite": "assets/bots/elite.png"
+  },
+  "map_assets": {
+    "iron_divide": "maps/iron_divide/map.json",
+    "ashen_frontier": "maps/ashen_frontier/map.json",
+    "reactor_breach": "maps/reactor_breach/map.json",
+    "verdant_ruins": "maps/verdant_ruins/map.json"
+  },
+  "layer_order": [
+    "ground",
+    "terrain_decoration",
+    "ground_effects",
+    "structures",
+    "obstacles",
+    "bots",
+    "projectiles",
+    "combat_effects",
+    "ui_overlays"
+  ]
+}

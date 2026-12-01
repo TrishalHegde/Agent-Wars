@@ -30,7 +30,7 @@ import {
   SubmissionRecord,
   UserProfile,
 } from "../types/game";
-import { PhaserArena } from "../arena/PhaserArena";
+import { ThreeArena } from "../arena/ThreeArena";
 import { MapPreview } from "../components/MapPreview";
 import { FileExplorer } from "./FileExplorer";
 import { TeamHud } from "./TeamHud";
@@ -712,7 +712,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
             />
           </div>
           <div className="flex-1 min-h-0">
-            <PhaserArena
+            <ThreeArena
               mapDef={selectedMap}
               matchState={matchState}
               showVision={showVision}

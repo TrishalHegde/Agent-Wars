@@ -57,14 +57,18 @@ export class BattleArenaScene extends Phaser.Scene {
   }
 
   preload(): void {
-    for (const variant of BOT_VARIANTS) {
-      for (const team of TEAMS) {
-        const key = `${variant}_${team}`;
-        this.load.svg(key, `/assets/bots/${variant}/${team}.svg`, {
-          width: 128,
-          height: 128,
-        });
-      }
+    const collectedMap: Record<string, string> = {
+      alpha_striker_blue: "/assets/collected/bots/striker.png",
+      beta_weaver_blue: "/assets/collected/bots/recon.png",
+      gamma_enforcer_blue: "/assets/collected/bots/guardian.png",
+      delta_recon_blue: "/assets/collected/bots/support.png",
+      alpha_striker_red: "/assets/collected/bots/assault.png",
+      beta_weaver_red: "/assets/collected/bots/artillery.png",
+      gamma_enforcer_red: "/assets/collected/bots/heavy.png",
+      delta_recon_red: "/assets/collected/bots/elite.png",
+    };
+    for (const [key, url] of Object.entries(collectedMap)) {
+      this.load.image(key, url);
     }
   }
 
@@ -714,9 +718,18 @@ export class BattleArenaScene extends Phaser.Scene {
           .setVisible(false);
         container.add(sleepText);
 
-        const texKey = `${bot.variant}_${bot.team}`;
-        const sprite = this.add.image(0, -2, texKey);
-        const spriteSize = this.tileSize * 1.18;
+        const rawKey = `${bot.variant}_${bot.team}`;
+        const fallbackKey =
+          bot.id === "blue_1"
+            ? "alpha_striker_blue"
+            : bot.id === "blue_2"
+            ? "beta_weaver_blue"
+            : bot.id === "red_1"
+            ? "gamma_enforcer_red"
+            : "delta_recon_red";
+        const texKey = this.textures.exists(rawKey) ? rawKey : fallbackKey;
+        const sprite = this.add.image(0, -6, texKey);
+        const spriteSize = this.tileSize * 2.1;
         sprite.setDisplaySize(spriteSize, spriteSize);
         container.add(sprite);
 

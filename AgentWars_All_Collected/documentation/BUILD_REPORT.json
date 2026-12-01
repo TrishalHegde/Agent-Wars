@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "bots": 4,
+    "tiles": 13,
+    "structures": 15,
+    "obstacles": 15,
+    "decorations": 16,
+    "effects": 12,
+    "astra_agneyastra": 14,
+    "astra_varunastra": 12
+  },
+  "maps": 4,
+  "map_dimensions": "40x40",
+  "validation": {
+    "iron_divide": {
+      "dimensions": "40x40",
+      "errors": [],
+      "basic_checks": "PASS"
+    },
+    "ashen_frontier": {
+      "dimensions": "40x40",
+      "errors": [],
+      "basic_checks": "PASS"
+    },
+    "reactor_breach": {
+      "dimensions": "40x40",
+      "errors": [],
+      "basic_checks": "PASS"
+    },
+    "verdant_ruins": {
+      "dimensions": "40x40",
+      "errors": [],
+      "basic_checks": "PASS"
+    }
+  },
+  "notes": [
+    "4 bot crops are from generated concept sheet",
+    "remaining icons/props are procedurally drawn stylized assets",
+    "maps are generated structured starter layouts; gameplay balance not tested"
+  ]
+}
