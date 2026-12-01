@@ -117,6 +117,8 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
       width: containerRef.current.clientWidth || 640,
       height: containerRef.current.clientHeight || 420,
       backgroundColor: "#04070D",
+      fps: { target: 60, forceSetTimeOut: false },
+      render: { antialias: true, roundPixels: true },
       scene: [scene],
       scale: {
         mode: Phaser.Scale.RESIZE,
