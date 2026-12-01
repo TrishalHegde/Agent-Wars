@@ -41,6 +41,10 @@ def _format_user_profile(user_row: Dict[str, Any], token: Optional[str] = None) 
         team_name=user_row["team_name"],
         callsign=user_row.get("callsign", f"CMD-{user_row['username'][:6].upper()}"),
         avatar=user_row.get("avatar", "avatar_1"),
+        role=user_row.get("role", "player"),
+        status=user_row.get("status", "active"),
+        submission_locked=bool(user_row.get("submission_locked", 0)),
+        locked_submission_id=user_row.get("locked_submission_id"),
         allotted_astra=astra_id,
         allotment_method=user_row.get("allotment_method", "default"),
         title=lore.get("affinity_title", "Vedic Warrior"),
@@ -50,12 +54,22 @@ def _format_user_profile(user_row: Dict[str, Any], token: Optional[str] = None) 
     )
 
 
+def _get_optional_user(request: Request, authorization: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    token = None
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization[7:].strip()
+    if not token:
+        token = request.headers.get("x-auth-token")
+    if not token:
+        return None
+    return request.app.state.repo.get_user_by_token(token)
+
+
 def _get_current_user(request: Request, authorization: Optional[str] = None) -> Dict[str, Any]:
     token = None
     if authorization and authorization.startswith("Bearer "):
         token = authorization[7:].strip()
     if not token:
-        # Also check query param or header
         token = request.headers.get("x-auth-token")
 
     if not token:
@@ -67,15 +81,29 @@ def _get_current_user(request: Request, authorization: Optional[str] = None) -> 
     return user
 
 
+def _require_admin(request: Request, authorization: Optional[str] = None) -> Dict[str, Any]:
+    user = _get_current_user(request, authorization)
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Organizer / Admin permissions required.")
+    return user
+
+
 @router.post("/auth/register", response_model=AuthResponse)
 def register(payload: RegisterRequest, request: Request):
     repo = request.app.state.repo
+    cfg = repo.get_event_config()
+    if not cfg.get("registration_open", True):
+        raise HTTPException(status_code=403, detail="Event registration is currently closed by organizers.")
+
+    existing_players = [u for u in repo.list_users(limit=1000) if u.get("role") != "admin"]
+    if len(existing_players) >= int(cfg.get("max_players", 64)):
+        raise HTTPException(status_code=403, detail="Event registration capacity reached.")
+
     existing = repo.get_user_by_username(payload.username)
     if existing:
         raise HTTPException(status_code=409, detail="Username is already taken.")
 
     pwd_hash = hash_password(payload.password)
-    # Default initial astra: agneyastra (or they can do the quiz/wheel immediately)
     user = repo.create_user(
         username=payload.username,
         password_hash=pwd_hash,
@@ -87,6 +115,12 @@ def register(payload: RegisterRequest, request: Request):
 
     token = generate_token()
     repo.create_session(user["user_id"], token)
+    repo.add_notification(
+        user["user_id"],
+        "welcome",
+        "Welcome to Agent Wars V1",
+        f"Squad '{payload.team_name}' registered. Next: claim your Astra in the Allotment Chamber and test in Studio!",
+    )
     profile = _format_user_profile(user, token=token)
 
     return AuthResponse(

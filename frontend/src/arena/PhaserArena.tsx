@@ -4,6 +4,7 @@ import { ZoomIn, ZoomOut, Maximize2, Crosshair, Scan, X } from "lucide-react";
 import { MapDefinition, MatchState } from "../types/game";
 import { BattleArenaScene } from "./BattleArenaScene";
 import { ArenaMinimap } from "./ArenaMinimap";
+import { playAttackSfx, playAstraSfx, playKillSfx, playVictorySfx } from "../audio/soundEffects";
 
 interface PhaserArenaProps {
   mapDef: MapDefinition | null;
@@ -110,7 +111,7 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
     sceneRef.current = scene;
 
     const game = new Phaser.Game({
-      type: Phaser.AUTO,
+      type: Phaser.CANVAS,
       parent: containerRef.current,
       width: containerRef.current.clientWidth || 640,
       height: containerRef.current.clientHeight || 420,
@@ -152,6 +153,15 @@ export const PhaserArena: React.FC<PhaserArenaProps> = ({
       );
       const explosionEvt = tickEvents.find((e) => e.type === "explosion");
       const elimEvents = tickEvents.filter((e) => e.type === "elimination");
+      const attackEvents = tickEvents.filter((e) => e.type === "attack");
+
+      if (explosionEvt || astraEvt) playAstraSfx();
+      else if (elimEvents.length > 0) playKillSfx();
+      else if (attackEvents.length > 0) playAttackSfx();
+
+      if (matchState.status === "completed") {
+        playVictorySfx();
+      }
 
       if (explosionEvt) {
         setAnnouncement({

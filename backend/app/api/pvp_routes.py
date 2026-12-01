@@ -115,6 +115,12 @@ async def start_pvp_match(
     repo = request.app.state.repo
     gm = request.app.state.game_manager
 
+    if user.get("status") != "active":
+        raise HTTPException(status_code=403, detail=f"Account is {user.get('status')}.")
+    cfg = repo.get_event_config()
+    if cfg.get("match_creation_paused"):
+        raise HTTPException(status_code=503, detail="Match creation is temporarily paused by organizers.")
+
     room = repo.get_pvp_room(room_code)
     if not room:
         raise HTTPException(status_code=404, detail="PvP room not found.")
@@ -135,10 +141,25 @@ async def start_pvp_match(
         opponent_id="custom_red",
         speed=1.0,
         blue_astra=room["host_astra"],
-        red_astra=room.get("guest_astra", "agneyastra"),
+        red_astra=room.get("guest_astra") or "agneyastra",
         files=host_files,
-        red_team_id=room.get("guest_user_id", "team_red"),
+        red_team_id=room.get("guest_user_id") or "team_red",
         red_files=guest_files,
+    )
+
+    repo.create_managed_match(
+        match_id=state.match_id,
+        match_type="pvp",
+        blue_user_id=room["host_user_id"],
+        blue_username=room["host_username"],
+        blue_team_name=room["host_team_name"],
+        red_user_id=room.get("guest_user_id") or "team_red",
+        red_username=room.get("guest_username") or "Red AI",
+        red_team_name=room.get("guest_team_name") or "Red Team",
+        map_id=room["map_id"],
+        blue_astra=room["host_astra"],
+        red_astra=room.get("guest_astra") or "agneyastra",
+        status="running",
     )
 
     repo.update_pvp_room(

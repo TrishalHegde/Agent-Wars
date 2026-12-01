@@ -28,6 +28,7 @@ class GameManager:
         self.runtime_client = AgentRuntimeClient()
         self.matches: Dict[str, MatchController] = {}
         self.tasks: Dict[str, asyncio.Task] = {}
+        self.match_locks: Dict[str, asyncio.Lock] = {}
         self.subscribers: Dict[str, Set[WebSocket]] = {}
         self.match_team_ids: Dict[str, str] = {}  # match_id -> blue team_id
         self.batches: Dict[str, Dict[str, Any]] = {}  # batch_id -> batch state
@@ -99,22 +100,92 @@ class GameManager:
             movement_rules=movement_rules,
         )
         self.matches[match_id] = controller
+        self.match_locks[match_id] = asyncio.Lock()
         self.subscribers[match_id] = set()
         self.match_team_ids[match_id] = team_id
         self.tasks[match_id] = asyncio.create_task(self._run_loop(match_id))
         return controller.state
 
+    async def _finalize_managed_match(self, match_id: str, controller: MatchController) -> None:
+        """Persist completion state, update player ratings once, and advance tournament brackets."""
+        if not hasattr(self.repo, "get_managed_match"):
+            return
+        managed = self.repo.get_managed_match(match_id)
+        if not managed:
+            return
+        res = controller.state.results
+        winner = (res.winner or "draw") if res else None
+        reason = res.reason if res else "Match ended"
+        duration = res.duration_ticks if res else controller.state.tick
+        final_status = "completed" if controller.state.status == "completed" else controller.state.status
+
+        self.repo.update_managed_match(
+            match_id=match_id,
+            status=final_status,
+            winner=winner,
+            reason=reason,
+            duration_ticks=duration,
+            state_snapshot=controller.state.model_dump(),
+        )
+
+        if res and self.repo.claim_match_stats_once(match_id):
+            is_draw = winner == "draw"
+            blue_uid = managed["blue_user_id"]
+            red_uid = managed["red_user_id"]
+            if blue_uid and not blue_uid.startswith("team_"):
+                self.repo.update_user_match_stats(
+                    blue_uid, won=(winner == "blue"), is_draw=is_draw
+                )
+                self.repo.add_notification(
+                    blue_uid,
+                    "match",
+                    f"Match Result: {winner.upper() if winner else 'ENDED'}",
+                    f"Your match vs {managed['red_username']} on {managed['map_id']} ended ({reason}).",
+                )
+            if red_uid and not red_uid.startswith("team_"):
+                self.repo.update_user_match_stats(
+                    red_uid, won=(winner == "red"), is_draw=is_draw
+                )
+                self.repo.add_notification(
+                    red_uid,
+                    "match",
+                    f"Match Result: {winner.upper() if winner else 'ENDED'}",
+                    f"Your match vs {managed['blue_username']} on {managed['map_id']} ended ({reason}).",
+                )
+
+            # Advance tournament fixture if part of a bracket (handle draw by higher damage or blue seed)
+            if managed.get("tournament_id") and managed.get("fixture_id"):
+                win_side = winner
+                if win_side not in ("blue", "red"):
+                    win_side = (
+                        "blue"
+                        if res.blue_damage_dealt >= res.red_damage_dealt
+                        else "red"
+                    )
+                win_uid = blue_uid if win_side == "blue" else red_uid
+                self.repo.advance_tournament_winner(
+                    tournament_id=managed["tournament_id"],
+                    fixture_id=managed["fixture_id"],
+                    winner_user_id=win_uid,
+                    winner_side=win_side,
+                    resolution_note=f"Completed in {duration} ticks ({reason})",
+                )
+
     async def _run_loop(self, match_id: str) -> None:
         controller = self.matches.get(match_id)
         if not controller:
             return
+        lock = self.match_locks.setdefault(match_id, asyncio.Lock())
         try:
             await self._broadcast(match_id, controller.state)
             while controller.state.status in ("running", "paused"):
                 if controller.state.status == "paused":
                     await asyncio.sleep(0.1)
                     continue
-                await controller.step()
+                async with lock:
+                    if controller.state.status != "running":
+                        continue
+                    await controller.step()
                 await self._broadcast(match_id, controller.state)
                 if controller.state.status != "running":
                     break
@@ -131,12 +202,27 @@ class GameManager:
                     summary=controller.state.results.model_dump(),
                     team_id=self.match_team_ids.get(match_id, "team_blue"),
                 )
+            await self._finalize_managed_match(match_id, controller)
         except asyncio.CancelledError:
-            pass
+            if hasattr(self.repo, "get_managed_match") and self.repo.get_managed_match(match_id):
+                self.repo.update_managed_match(
+                    match_id=match_id,
+                    status=controller.state.status,
+                    duration_ticks=controller.state.tick,
+                    state_snapshot=controller.state.model_dump(),
+                )
         except Exception as exc:
             controller.state.status = "error"
             controller.state.errors.append(f"Engine error: {exc}")
             await self._broadcast(match_id, controller.state)
+            if hasattr(self.repo, "get_managed_match") and self.repo.get_managed_match(match_id):
+                self.repo.update_managed_match(
+                    match_id=match_id,
+                    status="failed",
+                    reason=str(exc),
+                    duration_ticks=controller.state.tick,
+                    state_snapshot=controller.state.model_dump(),
+                )
 
     async def control_match(
         self, match_id: str, action: str, speed: Optional[float] = None
@@ -147,13 +233,19 @@ class GameManager:
 
         if action == "pause" and controller.state.status == "running":
             controller.state.status = "paused"
+            if hasattr(self.repo, "get_managed_match") and self.repo.get_managed_match(match_id):
+                self.repo.update_managed_match(match_id, status="paused")
         elif action == "resume" and controller.state.status == "paused":
             controller.state.status = "running"
+            if hasattr(self.repo, "get_managed_match") and self.repo.get_managed_match(match_id):
+                self.repo.update_managed_match(match_id, status="running")
         elif action == "stop" and controller.state.status in ("running", "paused"):
             controller.state.status = "stopped"
             task = self.tasks.get(match_id)
             if task and not task.done():
                 task.cancel()
+            if hasattr(self.repo, "get_managed_match") and self.repo.get_managed_match(match_id):
+                self.repo.update_managed_match(match_id, status="cancelled", reason="Stopped by operator")
         elif action == "speed" and speed is not None:
             controller.state.speed = max(0.25, min(4.0, speed))
 
@@ -162,9 +254,15 @@ class GameManager:
 
     def get_match(self, match_id: str) -> MatchState:
         controller = self.matches.get(match_id)
-        if not controller:
-            raise KeyError(f"Match '{match_id}' not found")
-        return controller.state
+        if controller:
+            return controller.state
+        # Fallback to persisted state snapshot in DB if server restarted
+        if hasattr(self.repo, "get_managed_match"):
+            rec = self.repo.get_managed_match(match_id)
+            if rec and rec.get("state_snapshot_json"):
+                import json
+                return MatchState(**json.loads(rec["state_snapshot_json"]))
+        raise KeyError(f"Match '{match_id}' not found")
 
     async def subscribe(self, match_id: str, ws: WebSocket) -> None:
         self.subscribers.setdefault(match_id, set()).add(ws)
