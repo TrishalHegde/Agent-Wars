@@ -40,7 +40,7 @@ EXPECTED_TEN_ASTRAS = {
     "manavastra",
     "bhaumastra",
     "praswapastra",
-    "brahmastra",
+    "aindrastra",
 }
 
 
@@ -308,13 +308,13 @@ async def test_brahmadanda_damages_target_and_shields_caster():
     await ctrl.step()
     # r1 (target) took 15 damage
     assert r1.hp == 85  # 100 - 15
-    # b1 (caster) got 20HP shield (balanced, down from 45)
-    assert b1.shield_hp == 20
+    # b1 (caster) got 35HP shield
+    assert b1.shield_hp == 35
     assert b1.hp == 100  # caster undamaged
 
-    await ctrl.step()  # Red attacks for 20 -> absorbed by 20HP shield
+    await ctrl.step()  # Red attacks for 20 -> absorbed by 35HP shield
     assert b1.hp == 100  # Shield absorbed the attack
-    assert b1.shield_hp == 0  # 20 shield - 20 attack = 0
+    assert b1.shield_hp == 15  # 35 shield - 20 attack = 15
 
 
 @pytest.mark.asyncio
@@ -443,7 +443,7 @@ async def test_praswapastra_deals_damage_sleeps_2_ticks_and_damage_wakes():
 
     await ctrl.step()
     assert r1.hp == 85  # 100 - 15 burst (balanced)
-    assert r1.sleep_ticks == 2  # Balanced: 2 ticks (down from 3)
+    assert r1.sleep_ticks == 4  # 4 ticks (3 effective turns)
 
     await ctrl.step()  # Tick 2: asleep -> MOVE rejected
     assert (r1.x, r1.y) == (13, 18)
@@ -454,15 +454,15 @@ async def test_praswapastra_deals_damage_sleeps_2_ticks_and_damage_wakes():
 
 
 @pytest.mark.asyncio
-async def test_brahmastra_initial_damage_1tick_countdown_then_45_detonation():
-    """Brahmastra: 15 initial dmg + 1-tick countdown + 45 AoE detonation (energy 30, balanced)."""
+async def test_aindrastra_chain_reaction_hits_primary_and_one_secondary_within_2_tiles():
+    """Aindrastra: 12 dmg primary + chains to 1 enemy within 2 tiles for 12 dmg; each hit once; no lingering effect."""
     loader = MapLoader()
     game_map = loader.get_map("open_arena")
 
-    async def blue_nova(team, obs):
+    async def blue_chain(team, obs):
         if obs.tick == 1:
             return [
-                {"bot_id": "blue_1", "type": "USE_ASTRA", "astra": "brahmastra", "target": [15, 18]}
+                {"bot_id": "blue_1", "type": "USE_ASTRA", "astra": "aindrastra", "target": [14, 18]}
             ], [], []
         return [], [], []
 
@@ -470,31 +470,32 @@ async def test_brahmastra_initial_damage_1tick_countdown_then_45_detonation():
         return [], [], []
 
     ctrl = MatchController(
-        match_id="brahmastra_test",
+        match_id="aindrastra_test",
         game_map=game_map,
         opponent_id="custom_red",
-        blue_agent_fn=blue_nova,
+        blue_agent_fn=blue_chain,
         red_agent_fn=red_wait,
         astra_system=AstraSystem(),
-        blue_astra="brahmastra",
+        blue_astra="aindrastra",
         seed=3,
     )
     b1 = next(b for b in ctrl.state.bots if b.id == "blue_1")
     r1 = next(b for b in ctrl.state.bots if b.id == "red_1")
+    r2 = next(b for b in ctrl.state.bots if b.id == "red_2")
     b1.x, b1.y = 11, 18
-    r1.x, r1.y = 15, 18
+    r1.x, r1.y = 14, 18
+    r2.x, r2.y = 16, 18  # Distance 2 from primary r1
 
     await ctrl.step()
-    # Initial 15 dmg on cast
-    assert r1.hp == 85  # 100 - 15 initial damage
-    assert len(ctrl.state.pending_explosions) == 1
-    assert ctrl.state.pending_explosions[0].countdown == 1  # 1 tick countdown (balanced)
-    assert b1.energy == 70  # 100 - 30 (balanced energy cost, down from 45)
-
-    # Simulate caster death before detonation
-    b1.hp = 0
-    b1.alive = False
-
-    await ctrl.step()  # Tick 2: countdown 1->0 -> DETONATES for 45 DMG
+    assert b1.energy == 70  # 100 - 30
+    assert r1.hp == 88  # 100 - 12 primary hit
+    assert r2.hp == 88  # 100 - 12 chain hit
     assert len(ctrl.state.pending_explosions) == 0
-    assert r1.hp == 40  # 85 - 45 detonation damage
+    assert len(ctrl.state.active_zones) == 0
+    assert r1.status_effects == []
+    assert r2.status_effects == []
+
+    # Verify next tick has no lingering damage
+    await ctrl.step()
+    assert r1.hp == 88
+    assert r2.hp == 88

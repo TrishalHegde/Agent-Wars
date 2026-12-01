@@ -122,18 +122,18 @@ ASTRA_LORE = {
         "cooldown": 6,
         "energy_cost": 40,
     },
-    "brahmastra": {
-        "id": "brahmastra",
-        "name": "Brahmastra",
-        "sanskrit_name": "ब्रह्मास्त्र",
-        "element": "Cosmic Annihilation",
-        "color": "#EF4444",
-        "affinity_title": "Harbinger of Final Judgment",
-        "mantra": "ॐ विष्णवे नमः",
-        "description": "The ultimate forbidden Vedic warhead. Paints a 3x3 coordinate grid with a glowing orbital warning reticle before vaporizing the quadrant with catastrophic AoE damage.",
-        "tactical_role": "High-Risk High-Reward Quadrant Obliteration",
-        "cooldown": 8,
-        "energy_cost": 70,
+    "aindrastra": {
+        "id": "aindrastra",
+        "name": "Aindrastra",
+        "sanskrit_name": "ऐन्द्रास्त्र",
+        "element": "Chain Lightning",
+        "color": "#38BDF8",
+        "affinity_title": "Sovereign of the Storm Arc",
+        "mantra": "ॐ इन्द्राय नमः",
+        "description": "Indra's crackling thunderbolt. Strikes a target for 12 damage and chains to one nearby enemy within 2 tiles for an instant dual-target shock.",
+        "tactical_role": "Dual-Target Chain Reaction",
+        "cooldown": 3,
+        "energy_cost": 30,
     },
 }
 
@@ -152,7 +152,7 @@ QUIZ_QUESTIONS = [
         "id": "q2",
         "prompt": "What philosophy defines your squad's approach to battlefield supremacy?",
         "options": [
-            {"id": "a", "text": "Total decisive annihilation; when we strike, nothing in that quadrant survives.", "affinity": "brahmastra"},
+            {"id": "a", "text": "Precision chain strikes; punishing grouped foes with arcing lightning.", "affinity": "aindrastra"},
             {"id": "b", "text": "Absolute defense and resilience; outlasting the storm while our shields absorb all harm.", "affinity": "brahmadanda"},
             {"id": "c", "text": "Patience and disabling control; paralyzing their mobility until we dictate the terms.", "affinity": "nagapasha"},
             {"id": "d", "text": "Fluid adaptability; manipulating terrain, elements, and water to counter any hazard.", "affinity": "varunastra"},
@@ -165,7 +165,7 @@ QUIZ_QUESTIONS = [
             {"id": "a", "text": "Transmit hypnotic sleep frequencies to shut down their motor cortex mid-stride.", "affinity": "praswapastra"},
             {"id": "b", "text": "Warp the fabric of space to instantly relocate behind them across the arena.", "affinity": "manavastra"},
             {"id": "c", "text": "Fire electromagnetic binding coils that anchor them rigidly to the soil.", "affinity": "nagapasha"},
-            {"id": "d", "text": "Call down an orbital beam strike directly on their escape pathway.", "affinity": "brahmastra"},
+            {"id": "d", "text": "Unleash a chain-lightning bolt that arcs across nearby adversaries.", "affinity": "aindrastra"},
         ],
     },
     {
@@ -185,7 +185,7 @@ QUIZ_QUESTIONS = [
             {"id": "a", "text": "An impenetrable heart and unshakeable fortitude that no attack can breach.", "affinity": "brahmadanda"},
             {"id": "b", "text": "Cunning intellect and illusion, turning the adversary's sight against them.", "affinity": "mohanastra"},
             {"id": "c", "text": "Serenity that lulls chaos into tranquility and disables hostile malice.", "affinity": "praswapastra"},
-            {"id": "d", "text": "Audacious boldness; willing to unleash cosmic fury to turn the tide of destiny.", "affinity": "brahmastra"},
+            {"id": "d", "text": "Decisive stormcraft; striking swiftly so lightning leaps from foe to foe.", "affinity": "aindrastra"},
         ],
     },
 ]

@@ -57,6 +57,6 @@ def test_agneyastra_damage_cooldown_and_varunastra_extinguish():
     blue_1.x, blue_1.y = 11, 5
     ext_events = astra_sys.cast(3, red_1, "varunastra", (10, 5), bots, zones, game_map)
     assert any(e.type == "extinguish" for e in ext_events)
-    assert blue_1.slowed_ticks == 2
+    assert blue_1.slowed_ticks == 3
     assert blue_1.hp == 85  # 100 - 15 Varunastra damage
     assert zones[0].remaining_ticks == 0

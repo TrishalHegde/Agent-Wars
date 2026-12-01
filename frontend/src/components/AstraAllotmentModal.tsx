@@ -88,12 +88,12 @@ const ASTRA_PALETTE: Record<
     color: "#6366F1",
     desc: "Neuro-digital sleep frequency putting enemies into deep slumber.",
   },
-  brahmastra: {
-    name: "Brahmastra",
-    sanskrit: "ब्रह्मास्त्र",
-    element: "Cosmic Devastation",
-    color: "#EF4444",
-    desc: "Catastrophic 3x3 orbital strike that vaporizes entire quadrant.",
+  aindrastra: {
+    name: "Aindrastra",
+    sanskrit: "ऐन्द्रास्त्र",
+    element: "Chain Lightning",
+    color: "#38BDF8",
+    desc: "Chain-lightning strike (12 DMG) that arcs to one nearby enemy within 2 tiles.",
   },
 };
 

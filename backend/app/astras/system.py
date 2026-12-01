@@ -2,11 +2,11 @@
 
 from typing import Dict, List, Optional, Tuple
 
+from app.astras.aindrastra import Aindrastra
 from app.astras.agneyastra import Agneyastra
 from app.astras.base import AstraAbility, AstraWorldContext
 from app.astras.bhaumastra import Bhaumastra
 from app.astras.brahmadanda import Brahmadanda
-from app.astras.brahmastra import Brahmastra
 from app.astras.damage import apply_damage_with_status
 from app.astras.manavastra import Manavastra
 from app.astras.mohanastra import Mohanastra
@@ -42,7 +42,7 @@ class AstraSystem:
             Manavastra,
             Bhaumastra,
             Praswapastra,
-            Brahmastra,
+            Aindrastra,
         ):
             self.register(ability_cls())
 
