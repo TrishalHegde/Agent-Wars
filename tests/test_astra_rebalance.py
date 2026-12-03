@@ -36,10 +36,10 @@ def test_all_astras_have_balanced_base_values():
         assert defn.cooldown == 3, f"{name}: cooldown={defn.cooldown} != 3"
 
 
-def test_all_astras_deal_at_least_15_burst_damage():
-    """Every Astra must deal >=15 burst_damage (Brahmastra=45 on detonation)."""
+def test_all_astras_deal_at_least_12_burst_damage():
+    """Every Astra must deal >=12 burst_damage (Aindrastra=12x2 chain, others=15)."""
     for name, defn in ASTRA_REGISTRY.items():
-        assert defn.burst_damage >= 15, f"{name}: burst_damage={defn.burst_damage} < 15"
+        assert defn.burst_damage >= 12, f"{name}: burst_damage={defn.burst_damage} < 12"
 
 
 def test_nagapasha_registry_values():
@@ -53,8 +53,8 @@ def test_nagapasha_registry_values():
 def test_brahmadanda_registry_values():
     defn = ASTRA_REGISTRY["brahmadanda"]
     assert defn.burst_damage == 15
-    assert defn.shield_strength == 20
-    assert defn.duration_ticks == 2
+    assert defn.shield_strength == 35
+    assert defn.duration_ticks == 4
     assert defn.range == 3
     assert "CASTER" in defn.special_rules or "caster" in defn.special_rules.lower()
 
@@ -70,16 +70,17 @@ def test_mohanastra_registry_values():
 def test_praswapastra_registry_values():
     defn = ASTRA_REGISTRY["praswapastra"]
     assert defn.burst_damage == 15
-    assert defn.duration_ticks == 2
+    assert defn.duration_ticks == 4
     assert defn.range == 3
     assert defn.energy_cost == 30
 
 
-def test_brahmastra_registry_values():
-    defn = ASTRA_REGISTRY["brahmastra"]
-    assert defn.burst_damage == 45  # Detonation damage
-    assert defn.duration_ticks == 1  # 1-tick countdown
+def test_aindrastra_registry_values():
+    defn = ASTRA_REGISTRY["aindrastra"]
+    assert defn.burst_damage == 12
+    assert defn.duration_ticks == 0
     assert defn.energy_cost == 30
+    assert defn.cooldown == 3
     assert defn.range == 4
 
 
@@ -107,7 +108,7 @@ def test_agneyastra_applies_per_bot_burn_status_effect():
     burn_effects = [se for se in red_1.status_effects if se.kind == "burn"]
     assert len(burn_effects) == 1
     assert burn_effects[0].params["damage_per_tick"] == 5
-    assert burn_effects[0].duration == 2  # 2 ticks
+    assert burn_effects[0].duration == 3  # 3 ticks (2 effective turns)
 
     # Visual zone exists but has damage_per_tick=0 (burn handled by StatusEffect)
     assert len(zones) == 1
@@ -249,17 +250,17 @@ def test_brahmadanda_damages_target_and_shields_caster_unit():
     astra_sys.cast(1, blue_1, "brahmadanda", (12, 5), bots, zones, game_map)
     assert red_1.hp == 85  # 100 - 15 (target took damage)
     assert blue_1.hp == 100  # Caster undamaged
-    assert blue_1.shield_hp == 20  # Caster got 20HP shield (balanced)
-    assert blue_1.shield_ticks == 2  # 2-tick duration (balanced)
+    assert blue_1.shield_hp == 35  # Caster got 35HP shield
+    assert blue_1.shield_ticks == 4  # 4-tick duration (3 effective turns)
     assert any(se.kind == "shield" for se in blue_1.status_effects)
 
 
 # ---------------------------------------------------------------------------
-# Brahmastra: initial 15 dmg on cast
+# Aindrastra: 12 dmg per hit, max 1 chain within 2 tiles, no lingering effect
 # ---------------------------------------------------------------------------
 
-def test_brahmastra_deals_initial_15_damage_on_cast():
-    """Brahmastra deals 15 initial damage immediately on cast, then marks for 1-tick detonation."""
+def test_aindrastra_does_not_chain_beyond_2_tiles():
+    """Aindrastra hits primary for 12 dmg and does NOT chain to an enemy >2 tiles away."""
     loader = MapLoader()
     game_map = loader.get_map("open_arena")
     bots = BotController().spawn_teams(game_map)
@@ -268,27 +269,17 @@ def test_brahmastra_deals_initial_15_damage_on_cast():
 
     blue_1 = next(b for b in bots if b.id == "blue_1")
     red_1 = next(b for b in bots if b.id == "red_1")
-    blue_1.x, blue_1.y = 11, 5
-    red_1.x, red_1.y = 14, 5  # In 3x3 zone (13-15, 4-6)
+    red_2 = next(b for b in bots if b.id == "red_2")
+    blue_1.x, blue_1.y = 10, 5
+    red_1.x, red_1.y = 13, 5
+    red_2.x, red_2.y = 16, 5  # Distance 3 from red_1 (> 2)
 
-    from app.astras.base import AstraWorldContext
-    import random
-    world = AstraWorldContext(
-        rng=random.Random(42),
-        earth_walls=[],
-        pending_explosions=[],
-        decoys=[],
-    )
-
-    events = astra_sys.cast(1, blue_1, "brahmastra", (14, 5), bots, zones, game_map, world=world)
-    # Immediate initial damage
-    assert red_1.hp == 85  # 100 - 15 initial damage
-    # Pending explosion queued with countdown=1
-    assert len(world.pending_explosions) == 1
-    assert world.pending_explosions[0].countdown == 1
-    assert world.pending_explosions[0].damage == 45  # Detonation damage
-    # Energy cost = 30
-    assert blue_1.energy == 70  # 100 - 30
+    astra_sys.cast(1, blue_1, "aindrastra", (13, 5), bots, zones, game_map)
+    assert blue_1.energy == 70
+    assert red_1.hp == 88  # 100 - 12
+    assert red_2.hp == 100  # Too far to chain
+    assert zones == []
+    assert red_1.status_effects == []
 
 
 # ---------------------------------------------------------------------------

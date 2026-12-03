@@ -37,7 +37,7 @@ def test_all_ten_astras_have_complete_lore():
         "manavastra",
         "bhaumastra",
         "praswapastra",
-        "brahmastra",
+        "aindrastra",
     }
     assert set(ASTRA_LORE.keys()) == expected_astras
     for k, v in ASTRA_LORE.items():
@@ -89,8 +89,8 @@ def test_user_registration_login_and_pvp_room(tmp_path):
     assert user_by_token["user_id"] == user["user_id"]
 
     # 3. Allot Astra
-    updated = repo.update_user_astra(user["user_id"], "brahmastra", "quiz")
-    assert updated["allotted_astra"] == "brahmastra"
+    updated = repo.update_user_astra(user["user_id"], "aindrastra", "quiz")
+    assert updated["allotted_astra"] == "aindrastra"
     assert updated["allotment_method"] == "quiz"
 
     # 4. Create Host PvP Room
@@ -99,7 +99,7 @@ def test_user_registration_login_and_pvp_room(tmp_path):
         host_user_id=user["user_id"],
         host_username=user["username"],
         host_team_name=user["team_name"],
-        host_astra="brahmastra",
+        host_astra="aindrastra",
         map_id="open_arena",
     )
     assert room["room_code"] == "WAR-999"

@@ -95,7 +95,7 @@ const TEN_ASTRAS = [
   { id: "manavastra", name: "Manavastra", sanskrit: "मानवास्त्र", color: "#EC4899", cost: "40 EN", cd: "5T", role: "4-Tile Quantum Warp" },
   { id: "bhaumastra", name: "Bhaumastra", sanskrit: "भौमास्त्र", color: "#B45309", cost: "35 EN", cd: "5T", role: "Earth Wall Barrier" },
   { id: "praswapastra", name: "Praswapastra", sanskrit: "प्रस्वापास्त्र", color: "#6366F1", cost: "40 EN", cd: "6T", role: "3-Tick Sleep Stun" },
-  { id: "brahmastra", name: "Brahmastra", sanskrit: "ब्रह्मास्त्र", color: "#EF4444", cost: "70 EN", cd: "8T", role: "Cosmic Quadrant Nuke" },
+  { id: "aindrastra", name: "Aindrastra", sanskrit: "ऐन्द्रास्त्र", color: "#38BDF8", cost: "30 EN", cd: "3T", role: "12 DMG Chain Strike" },
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({

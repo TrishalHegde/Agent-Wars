@@ -51,7 +51,7 @@ ASTRA_ORDER: List[str] = [
     "manavastra",
     "bhaumastra",
     "praswapastra",
-    "brahmastra",
+    "aindrastra",
 ]
 
 
@@ -62,7 +62,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         display_name="Agneyastra",
         description=(
             "Ignites a 3x3 fire zone at target tile. Deals 15 burst damage and "
-            "applies a 2-tick burn status (5 dmg/tick) to each enemy hit."
+            "applies a 3-tick burn status (5 dmg/tick) to each enemy hit."
         ),
         icon="flame",
         energy_cost=30,
@@ -71,7 +71,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         target_restrictions="In-bounds tile within range 4.",
         area_of_effect="3x3 (radius 1)",
         radius=1,
-        duration_ticks=2,
+        duration_ticks=3,
         cooldown=3,
         burst_damage=15,
         dot_damage=5,
@@ -86,7 +86,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         display_name="Varunastra",
         description=(
             "Summons a 3x3 hydro surge at target tile. Deals 15 damage, slows enemies "
-            "for 2 ticks, removes burn status effects, and extinguishes fire zones."
+            "for 3 ticks, removes burn status effects, and extinguishes fire zones."
         ),
         icon="droplets",
         energy_cost=30,
@@ -95,7 +95,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         target_restrictions="In-bounds tile within range 4.",
         area_of_effect="3x3 (radius 1)",
         radius=1,
-        duration_ticks=2,
+        duration_ticks=3,
         cooldown=3,
         burst_damage=15,
         status_effect="slow",
@@ -185,7 +185,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         display_name="Brahmadanda",
         description=(
             "Deals 15 damage to a target enemy (range 3) and raises a sacred "
-            "20-HP barrier on the CASTER for 2 ticks that absorbs incoming damage."
+            "35-HP barrier on the CASTER for 4 ticks that absorbs incoming damage."
         ),
         icon="shield",
         energy_cost=30,
@@ -194,15 +194,15 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         target_restrictions="Enemy bot or tile within range 3.",
         area_of_effect="Single target + Self (caster shield)",
         radius=0,
-        duration_ticks=2,
+        duration_ticks=4,
         cooldown=3,
         burst_damage=15,
-        shield_strength=20,
+        shield_strength=35,
         status_effect="shield",
         terrain_interaction="None",
         special_rules=(
             "Damages target, then shields CASTER (not target). "
-            "Shield absorbs damage before bot HP. Expires after 2 ticks or depletion."
+            "Shield absorbs damage before bot HP. Expires after 4 ticks or depletion."
         ),
         vfx="golden_barrier",
     ),
@@ -257,7 +257,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         name="praswapastra",
         display_name="Praswapastra",
         description=(
-            "Deals 15 damage to an enemy and puts them to sleep for 2 ticks, "
+            "Deals 15 damage to an enemy and puts them to sleep for 4 ticks, "
             "preventing all actions. Any further incoming damage wakes the target immediately."
         ),
         icon="moon",
@@ -267,7 +267,7 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         target_restrictions="Enemy bot or tile within range 3.",
         area_of_effect="Single target",
         radius=0,
-        duration_ticks=2,
+        duration_ticks=4,
         cooldown=3,
         burst_damage=15,
         status_effect="sleep",
@@ -275,32 +275,31 @@ ASTRA_REGISTRY: Dict[str, AstraDefinition] = {
         special_rules="Sleeping bots are forced to WAIT. Any damage (>0) or death clears sleep.",
         vfx="slumber_mist",
     ),
-    "brahmastra": AstraDefinition(
-        id="brahmastra",
-        name="brahmastra",
-        display_name="Brahmastra",
+    "aindrastra": AstraDefinition(
+        id="aindrastra",
+        name="aindrastra",
+        display_name="Aindrastra",
         description=(
-            "Deals 15 initial damage to any enemies in the target zone, then marks "
-            "a 3x3 area for 1 tick before detonating for 45 massive area damage. "
-            "Survives caster death."
+            "Calls down a chain-lightning strike (12 damage) that jumps to one "
+            "additional enemy within 2 tiles of the primary target. Each target is hit once; no lingering effect."
         ),
-        icon="sun",
+        icon="zap",
         energy_cost=30,
         range=4,
-        target_type="tile",
-        target_restrictions="In-bounds tile within range 4.",
-        area_of_effect="3x3 (radius 1)",
-        radius=1,
-        duration_ticks=1,
+        target_type="enemy_or_tile",
+        target_restrictions="Enemy bot or tile within range 4.",
+        area_of_effect="Primary target + 1 chain target within 2 tiles",
+        radius=2,
+        duration_ticks=0,
         cooldown=3,
-        burst_damage=45,
-        status_effect="pending_explosion",
-        terrain_interaction="Visible warning zone on battlefield; initial + detonation AoE damages.",
+        burst_damage=12,
+        status_effect="chain",
+        terrain_interaction="None",
         special_rules=(
-            "Deals 15 dmg immediately on cast to enemies in zone, then 45 AoE on detonation "
-            "after 1 tick. Visible to opponents before detonation; survives caster elimination."
+            "Deals 12 damage to primary target and arcs to 1 nearby enemy within 2 tiles for 12 damage. "
+            "Each target can only be hit once. No lingering effect."
         ),
-        vfx="celestial_nova",
+        vfx="chain_lightning",
     ),
 }
 

@@ -1057,9 +1057,27 @@ export class BattleArenaScene extends Phaser.Scene {
         } else if (aName === "praswapastra") {
           this.spawnRingBurst(p.x, p.y, this.tileSize * 1.1, 0x818cf8, 400);
           this.spawnParticles(p.x, p.y, 0xa5b4fc, 10);
-        } else if (aName === "brahmastra") {
-          this.spawnRingBurst(p.x, p.y, this.tileSize * 1.8, 0xfef08a, 450);
+        } else if (aName === "aindrastra") {
+          this.spawnRingBurst(p.x, p.y, this.tileSize * 1.4, 0x38bdf8, 360);
+          this.spawnParticles(p.x, p.y, 0xfef08a, 12);
         }
+      } else if (evt.event_code === "CHAIN_LIGHTNING" && evt.from_pos && evt.to_pos) {
+        const fp = this.tileToWorld(evt.from_pos[0], evt.from_pos[1]);
+        const tp = this.tileToWorld(evt.to_pos[0], evt.to_pos[1]);
+        const g = this.add.graphics().setDepth(95);
+        g.lineStyle(3, 0x38bdf8, 0.95);
+        g.beginPath();
+        g.moveTo(fp.x, fp.y);
+        g.lineTo((fp.x + tp.x) / 2, (fp.y + tp.y) / 2 - 8);
+        g.lineTo(tp.x, tp.y);
+        g.strokePath();
+        this.tweens.add({
+          targets: g,
+          alpha: 0,
+          duration: 380,
+          onComplete: () => g.destroy(),
+        });
+        this.spawnRingBurst(tp.x, tp.y, this.tileSize * 1.1, 0xfef08a, 320);
       } else if (evt.type === "explosion" && evt.to_pos) {
         const p = this.tileToWorld(evt.to_pos[0], evt.to_pos[1]);
         this.cameras.main.shake(260, 0.01);

@@ -10,6 +10,7 @@ import {
   Mountain,
   Moon,
   Sun,
+  Zap,
   X,
   Check,
 } from "lucide-react";
@@ -45,6 +46,8 @@ function renderAstraIcon(icon: string, className = "w-4 h-4") {
       return <Moon className={`${className} text-indigo-300`} />;
     case "sun":
       return <Sun className={`${className} text-yellow-300`} />;
+    case "zap":
+      return <Zap className={`${className} text-sky-400`} />;
     default:
       return <Sparkles className={`${className} text-cyan-300`} />;
   }

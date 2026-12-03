@@ -228,7 +228,7 @@ class SQLiteRepository(StorageRepository):
                         avatar, role, status, submission_locked, allotted_astra,
                         allotment_method, allotment_history_json,
                         wins, losses, draws, rating, created_at, last_login_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, 'admin', 'active', 0, 'brahmastra', 'default', '[]', 0, 0, 0, 1500, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'admin', 'active', 0, 'aindrastra', 'default', '[]', 0, 0, 0, 1500, ?, ?)
                     """,
                     (
                         "usr_admin_01",

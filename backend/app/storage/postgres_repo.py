@@ -259,7 +259,7 @@ class PostgresRepository(StorageRepository):
                         avatar, role, status, submission_locked, allotted_astra,
                         allotment_method, allotment_history_json,
                         wins, losses, draws, rating, created_at, last_login_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, 'admin', 'active', 0, 'brahmastra', 'default', '[]', 0, 0, 0, 1500, %s, %s)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, 'admin', 'active', 0, 'aindrastra', 'default', '[]', 0, 0, 0, 1500, %s, %s)
                     ON CONFLICT (user_id) DO NOTHING
                     """,
                     (
