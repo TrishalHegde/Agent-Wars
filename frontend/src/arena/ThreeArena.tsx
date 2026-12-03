@@ -147,6 +147,7 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
     envRings: THREE.Object3D[];
     envCrystals: THREE.Object3D[];
     ambientParticles: THREE.Points | null;
+    floorShaderMat: THREE.ShaderMaterial | null;
     particleArenaSize: { w: number; h: number };
     shakeRemaining: number;
     shakeIntensity: number;
@@ -242,6 +243,7 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
       envRings: [],
       envCrystals: [],
       ambientParticles: null,
+      floorShaderMat: null,
       particleArenaSize: { w: 40, h: 40 },
       shakeRemaining: 0,
       shakeIntensity: 0,
@@ -255,7 +257,10 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
       const data = sceneDataRef.current;
       if (!data) return;
 
-      // Animate 3D arena hologram rings, floating crystals & rising biome particles
+      // Animate 3D arena floor shader, hologram rings, floating crystals & rising biome particles
+      if (data.floorShaderMat) {
+        data.floorShaderMat.uniforms.uTime.value = clock.elapsedTime;
+      }
       data.envRings.forEach((ring, idx) => {
         ring.rotation.z += dt * (idx % 2 === 0 ? 0.55 : -0.8);
       });
@@ -358,6 +363,7 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
     data.envRings = [];
     data.envCrystals = [];
     data.ambientParticles = null;
+    data.floorShaderMat = null;
 
     const mw = mapDef.width;
     const mh = mapDef.height;
@@ -366,21 +372,53 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
     data.scene.background = new THREE.Color(theme.bg);
     data.scene.fog = new THREE.FogExp2(theme.bg, 0.0032);
 
-    const floorTex = data.loader.load(theme.floorUrl);
-    floorTex.colorSpace = THREE.SRGBColorSpace;
-    floorTex.wrapS = THREE.RepeatWrapping;
-    floorTex.wrapT = THREE.RepeatWrapping;
-    floorTex.repeat.set(Math.max(4, mw / 5), Math.max(4, mh / 5));
+    const floorShaderMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uBaseColor: { value: new THREE.Color(theme.obsColor).multiplyScalar(0.55) },
+        uAccentColor: { value: new THREE.Color(theme.accent) },
+        uSecondaryColor: { value: new THREE.Color(theme.secondaryAccent) },
+        uGridColor: { value: new THREE.Color(theme.gridPrimary) },
+      },
+      vertexShader: `
+        varying vec2 vWorldXZ;
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vWorldXZ = worldPos.xz;
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uBaseColor;
+        uniform vec3 uAccentColor;
+        uniform vec3 uSecondaryColor;
+        uniform vec3 uGridColor;
+        varying vec2 vWorldXZ;
 
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: floorTex,
-      color: theme.floorTint,
-      roughness: 0.72,
-      metalness: 0.4,
+        void main() {
+          vec2 p = vWorldXZ;
+          vec2 cell = floor(p);
+          float checker = mod(cell.x + cell.y, 2.0);
+          vec3 col = uBaseColor * (0.95 + 0.1 * checker);
+
+          // Crisp subtle tile borders
+          vec2 f = abs(fract(p) - 0.5);
+          float border = smoothstep(0.45, 0.49, max(f.x, f.y));
+          col = mix(col, uGridColor * 0.85, border * 0.38);
+
+          // Subtle center sanctuary glow (soft breathing, no strobe waves)
+          float dist = length(p);
+          float centerGlow = exp(-dist * 0.12) * (0.14 + 0.04 * sin(uTime * 1.5));
+          col += uAccentColor * centerGlow;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
     });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), floorMat);
+    data.floorShaderMat = floorShaderMat;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), floorShaderMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     data.mapGroup.add(floor);
 
     const grid = new THREE.GridHelper(Math.max(mw, mh), Math.max(mw, mh), theme.gridPrimary, theme.gridSecondary);
