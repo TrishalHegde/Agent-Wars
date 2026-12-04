@@ -89,6 +89,10 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
   const [showTestingLab, setShowTestingLab] = useState<boolean>(false);
   const [showAstraModal, setShowAstraModal] = useState<boolean>(false);
   const [showMoveRulesModal, setShowMoveRulesModal] = useState<boolean>(false);
+  const [editorWidthPct, setEditorWidthPct] = useState<number>(42);
+  const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
+  const [isEditorFullscreen, setIsEditorFullscreen] = useState<boolean>(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const [movementRules, setMovementRules] = useState<MovementRulesConfig>({
     base_move_range: 2,
     slowed_move_range: 1,
@@ -627,10 +631,10 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
         </div>
       </header>
 
-      {/* Main Studio Grid */}
-      <div className="flex-1 grid grid-cols-12 min-h-0">
+      {/* Main Studio Flex */}
+      <div className="flex-1 flex min-h-0">
         {/* Left: File Explorer */}
-        <div className="col-span-2 min-h-0">
+        <div className="w-56 shrink-0 min-h-0">
           <FileExplorer
             editingTeam={editingTeam}
             onSwitchTeam={(team) => {
@@ -657,8 +661,17 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
           />
         </div>
 
-        {/* Center: Monaco Editor */}
-        <div className="col-span-4 flex flex-col min-h-0 border-r border-slate-800/80">
+        {/* Resizable Split: Monaco Editor + 3D Arena */}
+        <div ref={splitContainerRef} className="flex-1 flex min-w-0 min-h-0">
+          {/* Center: Monaco Editor */}
+          <div
+            style={isEditorFullscreen ? undefined : { width: `${editorWidthPct}%` }}
+            className={
+              isEditorFullscreen
+                ? "fixed inset-0 z-50 flex flex-col bg-[#060A13]"
+                : `flex flex-col min-w-[240px] min-h-0 ${isDraggingSplit ? "pointer-events-none select-none" : ""}`
+            }
+          >
           <div className="px-3 py-1.5 bg-[#060A13] border-b border-slate-800/80 flex items-center justify-between text-xs font-mono-tech">
             <div className="flex items-center gap-2">
               <span
@@ -672,9 +685,17 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
               </span>
               <span className="text-slate-200">{activeFile}</span>
             </div>
-            <span className="text-[11px] text-slate-500">
-              {activeFile.endsWith(".md") ? "Markdown" : "Python 3.11 // TeamAgent SDK"}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-slate-500">
+                {activeFile.endsWith(".md") ? "Markdown" : "Python 3.11 // TeamAgent SDK"}
+              </span>
+              <button
+                onClick={() => setIsEditorFullscreen((v) => !v)}
+                className="px-2 py-0.5 bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-500/40 text-cyan-300 rounded text-[10px] font-mono cursor-pointer"
+              >
+                {isEditorFullscreen ? "✕ EXIT" : "FULL"}
+              </button>
+            </div>
           </div>
           <div className="flex-1 min-h-0">
             <Editor
@@ -698,10 +719,34 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
               }}
             />
           </div>
-        </div>
+          </div>
 
-        {/* Right: Broadcast HUD + Full-Width Phaser Arena + Console */}
-        <div className="col-span-6 flex flex-col min-h-0 bg-[#04070D]">
+          {/* Draggable Divider */}
+          <div
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const container = splitContainerRef.current;
+              if (!container) return;
+              setIsDraggingSplit(true);
+              const onMove = (ev: MouseEvent) => {
+                const rect = container.getBoundingClientRect();
+                const pct = ((ev.clientX - rect.left) / rect.width) * 100;
+                setEditorWidthPct(Math.max(20, Math.min(78, pct)));
+              };
+              const onUp = () => {
+                setIsDraggingSplit(false);
+                window.removeEventListener("mousemove", onMove);
+                window.removeEventListener("mouseup", onUp);
+              };
+              window.addEventListener("mousemove", onMove);
+              window.addEventListener("mouseup", onUp);
+            }}
+            title="Drag to resize"
+            className="w-2 shrink-0 cursor-col-resize bg-slate-800/90 hover:bg-cyan-400/80 active:bg-cyan-400 transition-colors"
+          />
+
+          {/* Right: Broadcast HUD + 3D Arena + Console */}
+          <div className={`flex-1 flex flex-col min-w-[260px] min-h-0 bg-[#04070D] ${isDraggingSplit ? "pointer-events-none select-none" : ""}`}>
           <div className="shrink-0">
             <TeamHud
               mapDef={selectedMap}
@@ -726,6 +771,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({
               onRunAgain={handleRunTest}
             />
           </div>
+        </div>
         </div>
       </div>
 

@@ -910,7 +910,7 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
       )}
 
       {/* Top-Right Controls */}
-      <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-[#060A13]/90 backdrop-blur-md border border-cyan-500/30 rounded-md p-1 shadow-xl">
+      <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-[#060A13]/90 backdrop-blur-md border border-cyan-500/30 rounded-md p-1 shadow-xl">
         <button
           onClick={() => {
             const next = !isSfxMuted();
@@ -1022,7 +1022,7 @@ export const ThreeArena: React.FC<ThreeArenaProps> = ({
 
       {/* Minimap */}
       {mapDef && (
-        <div className="absolute bottom-3 right-3 pointer-events-auto">
+        <div className="absolute bottom-3 right-3 z-10 pointer-events-auto">
           <ArenaMinimap
             mapDef={mapDef}
             matchState={matchState}
